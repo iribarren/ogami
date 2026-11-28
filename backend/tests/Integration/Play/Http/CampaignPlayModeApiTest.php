@@ -94,11 +94,14 @@ final class CampaignPlayModeApiTest extends WebTestCase
     }
 
     #[Test]
-    public function aPlayModeThatIsNotAStringOnCreateIsABadRequest(): void
+    public function aPlayModeThatIsNotAStringOnCreateIsABadRequestNamingTheFieldAndCreatesNothing(): void
     {
         $this->client->jsonRequest('POST', '/api/campaigns', ['name' => 'The people', 'gameSystemKey' => 'people', 'playMode' => 1]);
 
         self::assertResponseStatusCodeSame(400);
+        self::assertSame('The "playMode" must be a string: "table" or "page".', $this->error());
+        $this->client->request('GET', '/api/campaigns');
+        self::assertSame([], $this->json());
     }
 
     #[Test]

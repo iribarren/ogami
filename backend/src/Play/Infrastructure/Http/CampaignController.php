@@ -132,8 +132,11 @@ final readonly class CampaignController
         $gameSystemKey = $body['gameSystemKey'] ?? null;
         $flowKey = $body['flowKey'] ?? null;
         $playMode = $body['playMode'] ?? null;
-        if (!\is_string($name) || !\is_string($gameSystemKey) || (null !== $flowKey && !\is_string($flowKey)) || (null !== $playMode && !\is_string($playMode))) {
+        if (!\is_string($name) || !\is_string($gameSystemKey) || (null !== $flowKey && !\is_string($flowKey))) {
             return $this->error(self::MALFORMED_CAMPAIGN, Response::HTTP_BAD_REQUEST);
+        }
+        if (null !== $playMode && !\is_string($playMode)) {
+            return $this->error('The "playMode" must be a string: "table" or "page".', Response::HTTP_BAD_REQUEST);
         }
 
         $campaignId = $this->campaignIds->generate()->toString();

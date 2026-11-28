@@ -1,7 +1,7 @@
 # Feature: play-table-rework
 
 - **Locator:** `odd/tasks/play-table-rework.md` · Engram topic `odd/play-table-rework/tasks`
-- **Issue:** [#443](https://github.com/iribarren/ogami/issues/443) · **Branch:** `feat/play-table-rework-1-play-mode` · **Status:** in progress
+- **Issue:** [#443](https://github.com/iribarren/ogami/issues/443) · **Branch:** `feat/play-table-rework-2-layout` · **Status:** in progress
 - **Delivery strategy:** sequential slices to `main` ([ADR 0015](../../docs/adr/0015-sequential-slice-delivery.md)) · merge commit · at most one open PR
 - **RDD:** on (global); assess each work-unit commit against the last reviewed boundary
 - **Roadmap:** B40 in [`docs/roadmap.md`](../../docs/roadmap.md); follow-up of B38 `play-tabletop` ([odd/tasks/play-tabletop.md](play-tabletop.md), [ADR 0054](../../docs/adr/0054-play-tabletop.md))
@@ -67,7 +67,7 @@ Sequential slices to `main`; forecasts include generated files (OpenAPI spec, TS
 
 | ID | Slice | Task | Route | Done | Commit |
 |---|---|---|---|---|---|
-| T1 | 1 | `PlayMode` (D1) on `Campaign` with create, transfer, upgrade and reconstitute; migration and mapping; `playMode` in `CampaignView`/`CampaignResponse` and the create request; `ChangeCampaignPlayMode` command, handler and `PUT /api/campaigns/{id}/play-mode` (D2); unit, persistence, API and Behat tests; `make api`; frontend fixtures gain `playMode`; ADR 0055 (D12) and index; glossary *Play mode*; roadmap B40 line | delegated writer (Sonnet): 2+ non-trivial files | [x] | |
+| T1 | 1 | `PlayMode` (D1) on `Campaign` with create, transfer, upgrade and reconstitute; migration and mapping; `playMode` in `CampaignView`/`CampaignResponse` and the create request; `ChangeCampaignPlayMode` command, handler and `PUT /api/campaigns/{id}/play-mode` (D2); unit, persistence, API and Behat tests; `make api`; frontend fixtures gain `playMode`; ADR 0055 (D12) and index; glossary *Play mode*; roadmap B40 line | delegated writer (Sonnet): 2+ non-trivial files | [x] | `62529b53` |
 | T2 | 2 | Table header with the "Campaign" menu (upgrade, transfer); reference band (D4); status bar (D5); three-column layout (D8) with every panel; extract what the table shares with `CampaignPage` (dice panel, `openList`, `noSceneHint`) without changing the Page | delegated writer (Sonnet) | [ ] | |
 | T3 | 2 | Notebook always visible below the mat (D7), the whole notebook full screen with its close at the top | delegated writer (Sonnet) | [ ] | |
 | T4 | 3 | Open scene inline as a bigger card on the mat (D6), replacing the scene dialog; card look of the mat and the deck (D9) | delegated writer (Sonnet) | [ ] | |
@@ -102,7 +102,8 @@ Sequential slices to `main`; forecasts include generated files (OpenAPI spec, TS
 
 | Slice | Lineage | Commits | Outcome | PR |
 |---|---|---|---|---|
+| 1 | `review-11166bc85ff03c78` | `62529b53` | approved, acknowledged. R3 suggestions, fixed in slice 2: a non-string `playMode` on create gives 400 with the `MALFORMED_CAMPAIGN` message that does not name `playMode`, and its test checks only the status, not that no campaign was created (`CampaignController.php:134-135`, `CampaignPlayModeApiTest.php:97-102`); no CHECK constraint on `play_mode` (`Campaign.Campaign.orm.xml:75-80`) | [#444](https://github.com/iribarren/ogami/pull/444) |
 
 ## Next step
 
-Slice 1: review, PR, merge. Then slice 2: T2, T3 (table header, reference band, status bar, columns, notebook).
+Slice 2 (`feat/play-table-rework-2-layout`): slice 1 review fixes, then T2, T3 (table header, reference band, status bar, columns, notebook). Then review, PR, merge; slice 3: T4, T5.

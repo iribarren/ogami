@@ -72,7 +72,7 @@
                 <option name="default">[]</option>
             </options>
         </field>
-        <!-- How the campaign is played (ADR 0055); rows stored before play modes hold the default, the Page. -->
+        <!-- How the campaign is played (ADR 0055); rows stored before play modes hold the default, the Page; a CHECK constraint keeps it to those two values (migration, not in the mapping). -->
         <field name="playMode" type="string" column="play_mode" length="16" enum-type="App\Play\Domain\Campaign\PlayMode">
             <options>
                 <option name="default">page</option>

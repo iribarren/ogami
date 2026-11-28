@@ -65,7 +65,7 @@ On paper a flow travels alone, and everything it needs is in the pile you hand o
 :::in-ogami
 In Ogami a flow does not travel alone. It lives inside a GameSystem release, with the oracles, Scene Types, Trackers and sheet it uses, and it is shared by publishing that release. In Studio, **Validation** says whether the draft is valid and could be published, and **Publish** creates the next version. The **Flows** list marks one flow **Default**.
 
-To test, make a campaign in Play: **New campaign** asks for the GameSystem and its **Flow**, and shows the flow's introduction. While you test, you can set a Tracker by hand, **Pause guidance** and play freely, and end a Phase early. The **Releases** tab keeps the history. A campaign stays on the release it started with until its player upgrades it.
+To test, make a campaign in Play: **New campaign** asks for the GameSystem, its **Flow** and, under **Play on**, whether to play on the **Table** or the **Page**, and shows the flow's introduction. While you test, you can set a Tracker by hand, **Pause guidance** and play freely, and end a Phase early. The **Releases** tab keeps the history. A campaign stays on the release it started with until its player upgrades it.
 :::
 
 ## Try it

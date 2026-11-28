@@ -95,6 +95,20 @@ describe('Mat', () => {
     expect(within(row).getByText('Next scene comes from the deck')).toHaveClass('border-dashed')
   })
 
+  it('closes a pile from a Close at the top of its dialog', async () => {
+    const user = userEvent.setup()
+    render(<Mat mat={mat} />)
+
+    await user.click(screen.getByRole('button', { name: /^Session 2, 2 scenes/ }))
+    const dialog = within(screen.getByRole('dialog', { name: 'Session 2' }))
+    const close = dialog.getByRole('button', { name: 'Close' })
+
+    expect(dialog.getAllByRole('button')[0]).toBe(close)
+    expect(close.parentElement).toHaveClass('sticky', 'top-0')
+    await user.click(close)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
   it('says so on an empty mat and when no session is under way', () => {
     const { rerender } = render(<Mat mat={{ row: [], piles: [] }} />)
     expect(screen.getByText(/No scene has been played yet/)).toBeInTheDocument()

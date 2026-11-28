@@ -3,7 +3,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogHeader,
+  DialogTopBar,
   DialogTitle,
   DialogTrigger,
 } from '@/shared/ui/dialog'
@@ -84,12 +84,12 @@ function PileButton({ pile }: { pile: MatPile }) {
         </button>
       </DialogTrigger>
       <DialogContent className="max-w-3xl">
-        <DialogHeader>
+        <DialogTopBar>
           <DialogTitle>Session {pile.sessionNumber}</DialogTitle>
           <DialogDescription>
             {pile.sceneCount} {pile.sceneCount === 1 ? 'scene' : 'scenes'}, in play order.
           </DialogDescription>
-        </DialogHeader>
+        </DialogTopBar>
         <ol
           aria-label={`Scenes of session ${String(pile.sessionNumber)}`}
           className="flex flex-wrap gap-3 py-2"

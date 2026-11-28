@@ -3,10 +3,9 @@ import { useState } from 'react'
 import { Button } from '@/shared/ui/button'
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
-  DialogHeader,
+  DialogTopBar,
   DialogTitle,
   DialogTrigger,
 } from '@/shared/ui/dialog'
@@ -228,12 +227,12 @@ export function Deck({
         </DialogTrigger>
         {caption}
         <DialogContent className="max-h-dvh w-screen max-w-none rounded-none text-base sm:w-[min(100vw-2rem,64rem)] sm:rounded-xl">
-          <DialogHeader>
+          <DialogTopBar>
             <DialogTitle>Choose the next Scene Type</DialogTitle>
             <DialogDescription>
               The deck offers these cards. Play one to start the scene.
             </DialogDescription>
-          </DialogHeader>
+          </DialogTopBar>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {pick.cards.map((card) => (
               <PlayableCard
@@ -246,11 +245,6 @@ export function Deck({
             ))}
           </div>
           {alert}
-          <DialogClose asChild>
-            <Button type="button" variant="outline">
-              Close
-            </Button>
-          </DialogClose>
         </DialogContent>
       </Dialog>
     </div>

@@ -4,7 +4,8 @@ import type { ReactNode } from 'react'
  * The table's layout (D8): the reference band on top, then three columns from `lg` up, 20rem on
  * each side and the centre taking the rest. The left column is the player's side, the right the
  * dice, the oracles and the world; the centre holds the status bar, the mat and the notebook.
- * Narrower, one column with the centre first (the phone gets its own layout in a later slice).
+ * Below `lg` (D10) the side columns are gone, their panels are in the dock's sheets (`TableDock`),
+ * and the room under the notebook is the dock's.
  */
 export function TableLayout({
   reference,
@@ -22,7 +23,7 @@ export function TableLayout({
   right: ReactNode
 }) {
   return (
-    <div className="@container space-y-3 rounded-2xl bg-[var(--table-surface)] p-2 @3xl:p-4">
+    <div className="@container space-y-3 rounded-2xl bg-[var(--table-surface)] p-2 max-lg:pb-20 @3xl:p-4">
       {reference}
       <div className="grid gap-3 lg:grid-cols-[20rem_minmax(0,1fr)_20rem] lg:items-start">
         <div className="min-w-0 space-y-3 lg:col-start-2 lg:row-start-1">
@@ -30,12 +31,15 @@ export function TableLayout({
           {mat}
           {notebook}
         </div>
-        <aside aria-label="Your side" className="min-w-0 space-y-3 lg:col-start-1 lg:row-start-1">
+        <aside
+          aria-label="Your side"
+          className="min-w-0 space-y-3 max-lg:hidden lg:col-start-1 lg:row-start-1"
+        >
           {left}
         </aside>
         <aside
           aria-label="The story and the world"
-          className="min-w-0 space-y-3 lg:col-start-3 lg:row-start-1"
+          className="min-w-0 space-y-3 max-lg:hidden lg:col-start-3 lg:row-start-1"
         >
           {right}
         </aside>

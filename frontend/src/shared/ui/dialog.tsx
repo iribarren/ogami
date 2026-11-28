@@ -2,6 +2,7 @@ import * as React from 'react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 
 import { cn } from '@/shared/lib/utils'
+import { Button } from '@/shared/ui/button'
 
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
@@ -58,6 +59,31 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return <div data-slot="dialog-header" className={cn('grid gap-1', className)} {...props} />
 }
 
+/**
+ * The title, the description and a Close button in a bar that stays at the top of the panel while
+ * its content scrolls (D11 of play-table-rework). Pulls itself over the panel's `p-4`, so use it
+ * as the panel's first child.
+ */
+function DialogTopBar({ className, children, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="dialog-top-bar"
+      className={cn(
+        'sticky top-0 z-10 -mx-4 -mt-4 flex items-start justify-between gap-3 bg-popover p-4 shadow-sm',
+        className,
+      )}
+      {...props}
+    >
+      <DialogHeader>{children}</DialogHeader>
+      <DialogClose asChild>
+        <Button type="button" variant="outline">
+          Close
+        </Button>
+      </DialogClose>
+    </div>
+  )
+}
+
 function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
@@ -87,6 +113,7 @@ export {
   DialogClose,
   DialogContent,
   DialogHeader,
+  DialogTopBar,
   DialogTitle,
   DialogDescription,
 }

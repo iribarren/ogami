@@ -7,6 +7,7 @@ import { SessionControls } from '../campaigns/SessionControls'
 import { useStartSession, type Campaign } from '../campaigns/useCampaigns'
 import { GuidedControls } from '../flow/GuidedParts'
 import type { useFlowRunCommand } from '../flow/useFlowRun'
+import { useIsPhone } from './useIsPhone'
 
 /** Where play stands in one line: the session, the phase, the scene and its Scene Type, the step. */
 function standing(campaign: Campaign): string {
@@ -55,7 +56,8 @@ function StartSession({ campaign }: { campaign: Campaign }) {
 /**
  * The status bar (D5): where play stands and every control, sticky at the top of the centre
  * column. The main action is Start session before a session and Continue the scene in one; the
- * session controls (rename, Scene Type, new scene…) sit under "More".
+ * session controls (rename, Scene Type, new scene…) sit under "More". On a phone (D10) the bar is
+ * compact: the main action and "More", which also holds the guided controls.
  */
 export function StatusBar({
   campaign,
@@ -68,6 +70,7 @@ export function StatusBar({
   onContinue: (opener: HTMLElement) => void
 }) {
   const [more, setMore] = useState(false)
+  const phone = useIsPhone()
   const hasSession = campaign.currentSessionNumber !== null
 
   return (
@@ -75,7 +78,7 @@ export function StatusBar({
       aria-label="Status bar"
       className="sticky top-0 z-20 space-y-3 rounded-xl bg-card p-3 shadow-card ring-1 ring-foreground/10"
     >
-      <p className="font-medium break-words">{standing(campaign)}</p>
+      <p className="font-medium break-words max-lg:truncate">{standing(campaign)}</p>
       <div className="flex flex-wrap items-start gap-2">
         {!hasSession && <StartSession campaign={campaign} />}
         {campaign.currentSceneNumber !== null && (
@@ -99,7 +102,7 @@ export function StatusBar({
           More
         </Button>
       </div>
-      {campaign.flowRun !== null && (
+      {campaign.flowRun !== null && (!phone || more) && (
         <GuidedControls campaign={campaign} flowRun={campaign.flowRun} command={command} />
       )}
       {more && (

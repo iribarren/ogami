@@ -7,6 +7,7 @@ import { Button } from '@/shared/ui/button'
 import type { Campaign } from '../campaigns/useCampaigns'
 import { FocusPanel } from '../flow/FocusPanel'
 import type { useFlowRunCommand } from '../flow/useFlowRun'
+import { useIsPhone } from './useIsPhone'
 
 /** What an overlay or menu leaves in the page while it is open: Escape belongs to it, not to the scene. */
 const overlaySelector = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]'
@@ -35,7 +36,8 @@ function useEscapeToClose(onClose: () => void) {
  * with the mat's colour around it, a primary border and the card shadow. A sticky bar on top holds
  * the way back, the scene's title and Scene Type, the "Now playing" ribbon and a close. Below it is
  * Play's own focus panel, unchanged; the guided controls live in the status bar. The open state
- * belongs to the table, so a command that refreshes the campaign never closes it.
+ * belongs to the table, so a command that refreshes the campaign never closes it. On a phone (D10)
+ * the card fills the width and its bar says "← Table", with the dock still below.
  */
 export function ScenePanel({
   campaign,
@@ -51,6 +53,7 @@ export function ScenePanel({
     .find(({ number }) => number === campaign.currentSessionNumber)
     ?.scenes.find(({ number }) => number === campaign.currentSceneNumber)
   const back = useRef<HTMLButtonElement>(null)
+  const phone = useIsPhone()
   useEscapeToClose(onClose)
   useEffect(() => {
     back.current?.focus()
@@ -59,13 +62,20 @@ export function ScenePanel({
   return (
     <section
       aria-label={scene === undefined ? 'Play' : `Scene: ${scene.title}`}
-      className="rounded-2xl border bg-[var(--table-mat)] p-5"
+      className="rounded-2xl border bg-[var(--table-mat)] p-5 max-lg:p-1.5"
     >
-      <div className="max-h-[75dvh] min-h-[32rem] overflow-y-auto rounded-xl border-2 border-primary bg-card text-card-foreground shadow-[var(--table-card-shadow)]">
+      <div className="max-h-[75dvh] min-h-[32rem] overflow-y-auto rounded-xl border-2 border-primary bg-card text-card-foreground shadow-[var(--table-card-shadow)] max-lg:max-h-[calc(100dvh-10rem)]">
         <header className="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 border-b bg-card p-3">
-          <Button ref={back} type="button" variant="outline" size="sm" onClick={onClose}>
+          <Button
+            ref={back}
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-label="Back to the table"
+            onClick={onClose}
+          >
             <ArrowLeft aria-hidden="true" />
-            Back to the table
+            {phone ? 'Table' : 'Back to the table'}
           </Button>
           <div className="min-w-0 flex-1">
             {scene !== undefined && (

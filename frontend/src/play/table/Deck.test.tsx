@@ -113,6 +113,22 @@ describe('the deck', () => {
   })
 })
 
+describe('the deck dialogs', () => {
+  it('has the Close of the Scene Type dialog at the top, in view while the cards scroll', async () => {
+    const user = userEvent.setup()
+    renderTableOf(guided(atTheScenePick()))
+
+    await user.click(await screen.findByRole('button', { name: 'Choose the next Scene Type' }))
+    const dialog = within(await screen.findByRole('dialog'))
+    const close = dialog.getByRole('button', { name: 'Close' })
+
+    expect(dialog.getAllByRole('button')[0]).toBe(close)
+    expect(close.parentElement).toHaveClass('sticky', 'top-0')
+    await user.click(close)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})
+
 describe('the deck stack', () => {
   it('is a stack of card backs: the top one and two more peeking out under it', async () => {
     renderTableOf(guided(atStep(promptStep)))

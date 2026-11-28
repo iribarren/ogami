@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react'
 
 import { useCampaignTheme } from '@/shared/theme/useCampaignTheme'
 
+import { CloseSheetsAtTop } from '../characters/CharacterSheetDialog'
 import { openList } from '../campaigns/openPlayPanel'
 import { PlayPanel } from '../campaigns/PlayPanel'
 import {
@@ -28,6 +29,7 @@ import { ReferenceBand } from './ReferenceBand'
 import { ScenePanel } from './ScenePanel'
 import { StatusBar } from './StatusBar'
 import { TableHeader } from './TableHeader'
+import { TableDock } from './TableDock'
 import { TableLayout } from './TableLayout'
 import { useReturnFocus } from './useReturnFocus'
 
@@ -102,57 +104,97 @@ function Table({ campaign, release }: { campaign: Campaign; release: CampaignRel
   }, [])
   useReturnFocus(sceneOpen, opener)
 
+  // The same panels sit in the columns of a wide table and in the dock's sheets on a phone.
+  const panels = {
+    deck: (
+      <PlayPanel id="deck" title="Deck" icon={<Layers />}>
+        <Deck campaign={campaign} command={command} backImage={release.images.cardBack} />
+      </PlayPanel>
+    ),
+    characters: <CharactersPlayPanel campaign={campaign} />,
+    trackers: <TrackersPlayPanel campaign={campaign} />,
+    dice: (
+      <PlayPanel id="dice" frame title="Dice" icon={<Dices />}>
+        <DiceTray campaign={campaign} />
+      </PlayPanel>
+    ),
+    oracles: <OraclesPlayPanel campaign={campaign} />,
+    threads: <ThreadsPlayPanel campaign={campaign} />,
+    npcs: <NpcsPlayPanel campaign={campaign} />,
+    places: <PlacesPlayPanel campaign={campaign} />,
+    facts: <FactsPlayPanel campaign={campaign} />,
+  }
+
   return (
     <OpenListProvider value={openList}>
-      <TableHeader campaign={campaign} />
-      <TableLayout
-        reference={<ReferenceBand campaign={campaign} content={release.content} />}
-        status={
-          <StatusBar
-            campaign={campaign}
-            command={command}
-            onContinue={(button) => {
-              opener.current = button
-              setSceneOpen(true)
-            }}
-          />
-        }
-        mat={
-          sceneOpen ? (
-            <ScenePanel campaign={campaign} command={command} onClose={closeScene} />
-          ) : (
-            <Mat
-              mat={matOf(campaign)}
-              onOpenScene={(card) => {
-                opener.current = card
+      <CloseSheetsAtTop value>
+        <TableHeader campaign={campaign} />
+        <TableLayout
+          reference={<ReferenceBand campaign={campaign} content={release.content} />}
+          status={
+            <StatusBar
+              campaign={campaign}
+              command={command}
+              onContinue={(button) => {
+                opener.current = button
                 setSceneOpen(true)
               }}
             />
-          )
-        }
-        notebook={<Notebook campaign={campaign} />}
-        left={
-          <>
-            <PlayPanel id="deck" title="Deck" icon={<Layers />}>
-              <Deck campaign={campaign} command={command} backImage={release.images.cardBack} />
-            </PlayPanel>
-            <CharactersPlayPanel campaign={campaign} />
-            <TrackersPlayPanel campaign={campaign} />
-          </>
-        }
-        right={
-          <>
-            <PlayPanel id="dice" frame title="Dice" icon={<Dices />}>
-              <DiceTray campaign={campaign} />
-            </PlayPanel>
-            <OraclesPlayPanel campaign={campaign} />
-            <ThreadsPlayPanel campaign={campaign} />
-            <NpcsPlayPanel campaign={campaign} />
-            <PlacesPlayPanel campaign={campaign} />
-            <FactsPlayPanel campaign={campaign} />
-          </>
-        }
-      />
+          }
+          mat={
+            sceneOpen ? (
+              <ScenePanel campaign={campaign} command={command} onClose={closeScene} />
+            ) : (
+              <Mat
+                mat={matOf(campaign)}
+                onOpenScene={(card) => {
+                  opener.current = card
+                  setSceneOpen(true)
+                }}
+              />
+            )
+          }
+          notebook={<Notebook campaign={campaign} />}
+          left={
+            <>
+              {panels.deck}
+              {panels.characters}
+              {panels.trackers}
+            </>
+          }
+          right={
+            <>
+              {panels.dice}
+              {panels.oracles}
+              {panels.threads}
+              {panels.npcs}
+              {panels.places}
+              {panels.facts}
+            </>
+          }
+        />
+        <TableDock
+          sheets={{
+            deck: panels.deck,
+            party: (
+              <>
+                {panels.characters}
+                {panels.trackers}
+              </>
+            ),
+            dice: panels.dice,
+            oracles: panels.oracles,
+            story: (
+              <>
+                {panels.threads}
+                {panels.npcs}
+                {panels.places}
+                {panels.facts}
+              </>
+            ),
+          }}
+        />
+      </CloseSheetsAtTop>
     </OpenListProvider>
   )
 }

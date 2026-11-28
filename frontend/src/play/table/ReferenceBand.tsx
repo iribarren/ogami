@@ -8,6 +8,7 @@ import { Button } from '@/shared/ui/button'
 
 import type { Campaign } from '../campaigns/useCampaigns'
 import { FlowIntroduction } from '../flow/FlowIntroduction'
+import { useIsPhone } from './useIsPhone'
 
 /** `localStorage` key of the band's open/closed choice for one campaign. */
 const referenceStorageKey = (campaignId: string) => `ogami.table.reference.${campaignId}`
@@ -95,7 +96,8 @@ function PhaseSteps({ campaign, drawn }: { campaign: Campaign; drawn: FlowDiagra
 /**
  * The reference band (D4): "How this flow works" and the flow map side by side, full width under
  * the header. Open before the first session and folded to one line of phases after; the player's
- * own choice is remembered per campaign. Nothing for a campaign without a Flow.
+ * own choice is remembered per campaign. Nothing for a campaign without a Flow. On a phone (D10) it
+ * is always the one line, without the button: there is no room for the diagram.
  */
 export function ReferenceBand(props: { campaign: Campaign; content: unknown }) {
   // Keyed by campaign: the remembered choice is read again when the campaign changes.
@@ -105,10 +107,11 @@ export function ReferenceBand(props: { campaign: Campaign; content: unknown }) {
 function Band({ campaign, content }: { campaign: Campaign; content: unknown }) {
   const drawn = useFlowDiagram(campaign, content)
   const [choice, setChoice] = useState(() => readChoice(campaign.id))
+  const phone = useIsPhone()
   if (drawn === null) {
     return null
   }
-  const open = choice ?? campaign.sessions.length === 0
+  const open = !phone && (choice ?? campaign.sessions.length === 0)
   const toggle = () => {
     setChoice(!open)
     storeChoice(campaign.id, !open)
@@ -121,10 +124,12 @@ function Band({ campaign, content }: { campaign: Campaign; content: unknown }) {
         className="flex items-center justify-between gap-3 rounded-xl bg-card/80 px-3 py-2 ring-1 ring-foreground/10"
       >
         <PhaseSteps campaign={campaign} drawn={drawn} />
-        <Button type="button" variant="ghost" size="sm" aria-expanded={false} onClick={toggle}>
-          Show the reference
-          <ChevronDown aria-hidden="true" />
-        </Button>
+        {!phone && (
+          <Button type="button" variant="ghost" size="sm" aria-expanded={false} onClick={toggle}>
+            Show the reference
+            <ChevronDown aria-hidden="true" />
+          </Button>
+        )}
       </section>
     )
   }

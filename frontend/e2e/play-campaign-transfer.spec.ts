@@ -35,7 +35,8 @@ test('a solo player continues a heist in the "Making a Name" campaign with their
   await expect(page.getByRole('region', { name: 'NPCs' })).toContainText('Ada, a netrunner')
 
   // Continue in the campaign flow, bringing the Character along.
-  await page.getByRole('button', { name: 'Continue in a new campaign' }).click()
+  await page.getByRole('button', { name: 'Campaign', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Continue in a new campaign' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByLabel('New campaign name')).toHaveValue(`${heistName}: Heist`)
   await dialog.getByLabel('Flow').selectOption({ label: 'Making a Name' })

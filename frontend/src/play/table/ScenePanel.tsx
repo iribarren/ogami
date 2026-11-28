@@ -1,91 +1,126 @@
-import type { ReactNode } from 'react'
+import { ArrowLeft, X } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 
-import { cn } from '@/shared/lib/utils'
+import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/shared/ui/dialog'
 
 import type { Campaign } from '../campaigns/useCampaigns'
 import { FocusPanel } from '../flow/FocusPanel'
 import type { useFlowRunCommand } from '../flow/useFlowRun'
+import { useIsPhone } from './useIsPhone'
+
+/** What an overlay or menu leaves in the page while it is open: Escape belongs to it, not to the scene. */
+const overlaySelector = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]'
 
 /**
- * The panel a scene is played in (D3, D5 of play-tabletop): Play's own focus panel, unchanged (the guided
- * controls live in the status bar), in a dialog that takes the whole screen on a phone and at least two thirds
- * of the width on a desktop, with its own scroll. The open state belongs to the table, so a
- * command that refreshes the campaign never closes it.
+ * Closes the scene on Escape, unless a dialog or a menu opened from inside it is up: Radix closes
+ * that one first. The listener is registered in the capture phase, before any overlay's own, so it
+ * still sees that overlay when the key goes down.
+ */
+function useEscapeToClose(onClose: () => void) {
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && document.querySelector(overlaySelector) === null) {
+        onClose()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown, true)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown, true)
+    }
+  }, [onClose])
+}
+
+/**
+ * The open scene (D6 of play-table-rework): a bigger card lying on the mat in place of its cards,
+ * with the mat's colour around it, a primary border and the card shadow. A sticky bar on top holds
+ * the way back, the scene's title and Scene Type, the "Now playing" ribbon and a close. Below it is
+ * Play's own focus panel, unchanged; the guided controls live in the status bar. The open state
+ * belongs to the table, so a command that refreshes the campaign never closes it. On a phone (D10)
+ * the card fills the width and its bar says "← Table", with the dock still below.
  */
 export function ScenePanel({
   campaign,
   command,
-  open,
-  onOpenChange,
-  opener,
+  onClose,
 }: {
   campaign: Campaign
   command: ReturnType<typeof useFlowRunCommand>
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  /** The card that opened the panel, which gets the focus back when it closes. */
-  opener: React.RefObject<HTMLElement | null>
+  onClose: () => void
 }) {
   const { flowRun } = campaign
   const scene = campaign.sessions
     .find(({ number }) => number === campaign.currentSessionNumber)
     ?.scenes.find(({ number }) => number === campaign.currentSceneNumber)
+  const back = useRef<HTMLButtonElement>(null)
+  const phone = useIsPhone()
+  useEscapeToClose(onClose)
+  useEffect(() => {
+    back.current?.focus()
+  }, [])
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        onCloseAutoFocus={(event) => {
-          event.preventDefault()
-          // The "Play" stand-in is replaced by the real card once a scene starts: follow it.
-          const target = opener.current?.isConnected
-            ? opener.current
-            : document.querySelector<HTMLElement>('[data-scene-opener]')
-          target?.focus()
-        }}
-        className={cn(
-          // A phone: the whole screen. From `md`: centred, at least two thirds wide, full height.
-          'inset-0 top-0 left-0 h-dvh max-h-dvh w-screen max-w-none translate-x-0 translate-y-0 content-start gap-4 rounded-none p-4 text-base',
-          'md:top-1/2 md:left-1/2 md:w-[max(66vw,42rem)] md:max-w-[100vw] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl md:p-6',
-        )}
-      >
-        <DialogHeader>
-          <DialogTitle className="text-xl">
-            {scene === undefined ? 'Play' : `Scene: ${scene.title}`}
-          </DialogTitle>
-          <DialogDescription>
-            {scene === undefined
-              ? 'No scene is under way. Start the session or pick the next scene here.'
-              : 'Play the scene step by step.'}
-          </DialogDescription>
-        </DialogHeader>
-        {flowRun === null ? (
-          <NoFlow />
-        ) : (
-          <FocusPanel campaign={campaign} flowRun={flowRun} command={command} />
-        )}
-        <DialogClose asChild>
-          <Button type="button" variant="outline" className="justify-self-start">
-            Close
+    <section
+      aria-label={scene === undefined ? 'Play' : `Scene: ${scene.title}`}
+      className="rounded-2xl border bg-[var(--table-mat)] p-5 max-lg:p-1.5"
+    >
+      <div className="max-h-[75dvh] min-h-[32rem] overflow-y-auto rounded-xl border-2 border-primary bg-card text-card-foreground shadow-[var(--table-card-shadow)] max-lg:max-h-[calc(100dvh-10rem)]">
+        <header className="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 border-b bg-card p-3">
+          <Button
+            ref={back}
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-label="Back to the table"
+            onClick={onClose}
+          >
+            <ArrowLeft aria-hidden="true" />
+            {phone ? 'Table' : 'Back to the table'}
           </Button>
-        </DialogClose>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-function NoFlow(): ReactNode {
-  return (
-    <p className="text-muted-foreground">
-      This campaign plays without a guided flow. Write what happens in the journal on the Play page.
-    </p>
+          <div className="min-w-0 flex-1">
+            {scene !== undefined && (
+              <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                Scene {scene.number}
+              </p>
+            )}
+            <h2 className="font-heading text-xl font-semibold break-words">
+              {scene === undefined ? 'Play' : scene.title}
+            </h2>
+          </div>
+          {scene !== undefined && (
+            <>
+              {(scene.sceneTypeName ?? scene.sceneType) != null && (
+                <Badge variant="secondary">{scene.sceneTypeName ?? scene.sceneType}</Badge>
+              )}
+              <Badge>Now playing</Badge>
+            </>
+          )}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Close the scene"
+            onClick={onClose}
+          >
+            <X aria-hidden="true" />
+          </Button>
+        </header>
+        <div className="space-y-4 p-4">
+          {scene === undefined && (
+            <p className="text-sm text-muted-foreground">
+              No scene is under way. Start the session or pick the next scene here.
+            </p>
+          )}
+          {flowRun === null ? (
+            <p className="text-muted-foreground">
+              This campaign plays without a guided flow. Write what happens in the journal on the
+              Play page.
+            </p>
+          ) : (
+            <FocusPanel campaign={campaign} flowRun={flowRun} command={command} />
+          )}
+        </div>
+      </div>
+    </section>
   )
 }

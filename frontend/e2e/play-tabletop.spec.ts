@@ -29,9 +29,9 @@ test('a solo player plays from the table and finds the same campaign on the Play
   await page.getByRole('link', { name: 'Table' }).click()
   await expect(page).toHaveURL(/\/play\/campaigns\/[0-9a-f-]{36}\/table$/)
 
-  // The premise phase offers its one Scene Type itself: the current scene's card opens the panel.
+  // The premise phase offers its one Scene Type itself: the current scene's card opens it on the mat.
   await page.getByRole('button', { name: /^Open scene/ }).click()
-  const panel = page.getByRole('dialog', { name: /^Scene:/ })
+  const panel = page.getByRole('region', { name: /^Scene:/ })
   const premise = panel.getByRole('region', { name: 'Current step: What is the premise?' })
   await premise.getByLabel('Your answer').fill('A lighthouse keeper vanishes')
   await premise.getByRole('button', { name: 'Record' }).click()

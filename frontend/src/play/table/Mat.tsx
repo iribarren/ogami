@@ -3,7 +3,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogHeader,
+  DialogTopBar,
   DialogTitle,
   DialogTrigger,
 } from '@/shared/ui/dialog'
@@ -12,10 +12,11 @@ import type { Mat as MatModel, MatCard, MatPile } from './mat'
 import './tableMotion.css'
 
 /**
- * A scene card as it lies on the mat: only what identifies it, its title and Scene Type (D3). The
- * current scene is larger, a hook scene smaller. Reading and playing happen in the scene panel,
- * which the current card opens (see `Mat`). A new current scene turns face up, unless the player
- * prefers reduced motion.
+ * A scene card as it lies on the mat (D9 of play-table-rework): a small uppercase scene number, a
+ * bold title and the Scene Type at the bottom, on a cream face with the table's card shadow. The
+ * current scene is larger, with a primary border and a "Now playing" ribbon; a hook scene is
+ * smaller. Reading and playing happen in the open scene, which the current card opens (see
+ * `Mat`). A new current scene turns face up, unless the player prefers reduced motion.
  */
 export function SceneCardView({ card, className }: { card: MatCard; className?: string }) {
   return (
@@ -25,17 +26,27 @@ export function SceneCardView({ card, className }: { card: MatCard; className?: 
       data-hook={card.hook ? 'true' : undefined}
       aria-current={card.current ? 'step' : undefined}
       className={cn(
-        'flex shrink-0 flex-col justify-between rounded-lg border bg-card p-3 text-card-foreground shadow-[var(--table-card-shadow)]',
+        'relative flex shrink-0 flex-col justify-between rounded-lg border bg-card p-3 text-card-foreground shadow-[var(--table-card-shadow)]',
         'aspect-[63/88]',
         card.current
-          ? 'table-flip w-40 ring-2 ring-primary'
+          ? 'table-flip w-40 border-2 border-primary'
           : card.hook
             ? 'w-20 p-2 text-xs'
             : 'w-28 text-sm',
         className,
       )}
     >
-      <p className="font-heading leading-tight font-semibold break-words">{card.title}</p>
+      {card.current && (
+        <span className="absolute -top-2.5 left-2 rounded bg-primary px-1.5 py-0.5 text-[0.625rem] font-semibold tracking-wide text-primary-foreground uppercase">
+          Now playing
+        </span>
+      )}
+      <div className="space-y-1">
+        <p className="text-[0.625rem] tracking-wide text-muted-foreground uppercase">
+          Scene {card.number}
+        </p>
+        <p className="font-heading leading-tight font-semibold break-words">{card.title}</p>
+      </div>
       <p className="text-xs text-muted-foreground">{card.sceneType ?? (card.hook ? 'Hook' : '')}</p>
     </div>
   )
@@ -57,7 +68,11 @@ function PileButton({ pile }: { pile: MatPile }) {
         >
           <span
             aria-hidden="true"
-            className="absolute inset-0 translate-x-1 translate-y-1 rounded-lg border bg-card"
+            className="absolute inset-0 translate-x-2 translate-y-2 rounded-lg border bg-card shadow-[var(--table-card-shadow)]"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 translate-x-1 translate-y-1 rounded-lg border bg-card shadow-[var(--table-card-shadow)]"
           />
           <SceneCardView card={pile.top} className="relative text-left" />
           <span className="absolute -top-2 -right-2 rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
@@ -69,12 +84,12 @@ function PileButton({ pile }: { pile: MatPile }) {
         </button>
       </DialogTrigger>
       <DialogContent className="max-w-3xl">
-        <DialogHeader>
+        <DialogTopBar>
           <DialogTitle>Session {pile.sessionNumber}</DialogTitle>
           <DialogDescription>
             {pile.sceneCount} {pile.sceneCount === 1 ? 'scene' : 'scenes'}, in play order.
           </DialogDescription>
-        </DialogHeader>
+        </DialogTopBar>
         <ol
           aria-label={`Scenes of session ${String(pile.sessionNumber)}`}
           className="flex flex-wrap gap-3 py-2"
@@ -146,6 +161,12 @@ export function Mat({
               )}
             </li>
           ))}
+          <li
+            aria-hidden="true"
+            className="flex aspect-[63/88] w-28 shrink-0 items-center justify-center rounded-lg border-2 border-dashed p-3 text-center text-xs text-muted-foreground"
+          >
+            Next scene comes from the deck
+          </li>
         </ol>
       )}
       {noCurrent && onOpenScene !== undefined && (

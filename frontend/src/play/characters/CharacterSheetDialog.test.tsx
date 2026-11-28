@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { CharacterSheetDialog } from './CharacterSheetDialog'
+import { CharacterSheetDialog, CloseSheetsAtTop } from './CharacterSheetDialog'
 import {
   conditionsField,
   economy,
@@ -205,5 +205,27 @@ describe('CharacterSheetDialog', () => {
 
     rerender(withStance(undefined))
     expect((await open()).getByText('None')).toBeInTheDocument()
+  })
+
+  it('keeps its Close in a bar at the top only where the screen asks for it (the table)', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<CharacterSheetDialog character={viCharacter} sheet={sheet} />)
+    await user.click(screen.getByRole('button', { name: 'View sheet of Vi' }))
+    expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument()
+    await user.keyboard('{Escape}')
+
+    rerender(
+      <CloseSheetsAtTop value>
+        <CharacterSheetDialog character={viCharacter} sheet={sheet} />
+      </CloseSheetsAtTop>,
+    )
+    await user.click(screen.getByRole('button', { name: 'View sheet of Vi' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Vi' }))
+    const close = dialog.getByRole('button', { name: 'Close' })
+    expect(dialog.getAllByRole('button')[0]).toBe(close)
+    expect(close.parentElement).toHaveClass('sticky', 'top-0')
+
+    await user.click(close)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

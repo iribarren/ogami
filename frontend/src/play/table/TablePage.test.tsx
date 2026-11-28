@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 
 import { miniRelease } from '@/shared/print/testRelease'
 import type { FakeHandler } from '@/test/fakeApi'
@@ -6,6 +7,7 @@ import { renderAppAt, signedInAs } from '@/test/renderApp'
 
 import { heistTrackers, lostMineCampaign, lostMineInNewSession } from '../campaigns/fixtures'
 import type { Campaign } from '../campaigns/useCampaigns'
+import { atStep, guided, promptStep } from '../flow/fixtures'
 
 const json =
   (body: unknown, status = 200): FakeHandler =>
@@ -83,4 +85,27 @@ describe('TablePage', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('500')
     expect(screen.queryByRole('list', { name: 'This session' })).not.toBeInTheDocument()
   })
+
+  it.each(['Threads', 'NPCs', 'Places'])(
+    'opens the %s panel from its link, even when it was folded',
+    async (name) => {
+      const column = 'The story and the world'
+      const user = userEvent.setup()
+      for (const id of ['threads', 'npcs', 'places']) {
+        localStorage.setItem(`ogami.playPanel.${id}`, 'closed')
+      }
+      renderTable(guided(atStep(promptStep)))
+
+      await user.click(await screen.findByRole('button', { name: 'Open scene Into the dark' }))
+      const lists = within(await screen.findByRole('navigation', { name: 'Lists' }))
+      const toggle = () =>
+        within(screen.getByRole('complementary', { name: column })).getByRole('button', { name })
+      expect(toggle()).toHaveAttribute('aria-expanded', 'false')
+
+      await user.click(lists.getByRole('button', { name }))
+
+      expect(toggle()).toHaveAttribute('aria-expanded', 'true')
+      localStorage.clear()
+    },
+  )
 })

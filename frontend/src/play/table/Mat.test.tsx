@@ -43,7 +43,11 @@ describe('Mat', () => {
     const titles = within(row)
       .getAllByTestId('mat-card')
       .map((element) => element.textContent)
-    expect(titles).toEqual(['OpeningHook', 'The vaultLegwork', 'The getawayLegwork'])
+    expect(titles).toEqual([
+      'Scene 1OpeningHook',
+      'Scene 2The vaultLegwork',
+      'Now playingScene 3The getawayLegwork',
+    ])
   })
 
   it('marks the current scene and makes the hook scene small, without a click handler', async () => {
@@ -71,7 +75,7 @@ describe('Mat', () => {
       within(scenes)
         .getAllByTestId('mat-card')
         .map((element) => element.textContent),
-    ).toEqual(['The doorLegwork', 'The stairsLegwork'])
+    ).toEqual(['Scene 1The doorLegwork', 'Scene 2The stairsLegwork'])
 
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -79,6 +83,30 @@ describe('Mat', () => {
 
     await user.keyboard('{Enter}')
     expect(screen.getByRole('dialog', { name: 'Session 2' })).toBeInTheDocument()
+  })
+
+  it('gives the current card a ribbon and a primary border, and leaves a dashed slot for the next scene', () => {
+    render(<Mat mat={mat} />)
+    const row = screen.getByRole('list', { name: 'This session' })
+    const ribbon = screen.getByText('Now playing')
+
+    expect(ribbon.closest('[data-testid="mat-card"]')).toHaveAttribute('aria-current', 'step')
+    expect(ribbon.closest('[data-testid="mat-card"]')).toHaveClass('border-primary')
+    expect(within(row).getByText('Next scene comes from the deck')).toHaveClass('border-dashed')
+  })
+
+  it('closes a pile from a Close at the top of its dialog', async () => {
+    const user = userEvent.setup()
+    render(<Mat mat={mat} />)
+
+    await user.click(screen.getByRole('button', { name: /^Session 2, 2 scenes/ }))
+    const dialog = within(screen.getByRole('dialog', { name: 'Session 2' }))
+    const close = dialog.getByRole('button', { name: 'Close' })
+
+    expect(dialog.getAllByRole('button')[0]).toBe(close)
+    expect(close.parentElement).toHaveClass('sticky', 'top-0')
+    await user.click(close)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('says so on an empty mat and when no session is under way', () => {

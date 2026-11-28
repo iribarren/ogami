@@ -1,3 +1,5 @@
+import { createContext, useContext } from 'react'
+
 import {
   markedLabels,
   slotsUsed,
@@ -15,6 +17,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogTopBar,
   DialogTrigger,
 } from '@/shared/ui/dialog'
 
@@ -94,6 +97,14 @@ function blocks(sheet: SheetField[]) {
 }
 
 /**
+ * Whether the sheet dialogs below it have their Close in a bar that stays at the top (D11 of
+ * play-table-rework). Off by default, so the Play page's dialog is unchanged; the table turns it on.
+ */
+const CloseAtTopContext = createContext(false)
+
+export const CloseSheetsAtTop = CloseAtTopContext.Provider
+
+/**
  * A "View sheet" button that opens the Character's sheet read-only in a dialog, so the player
  * can look at it during play without leaving the screen they are on.
  */
@@ -107,6 +118,8 @@ export function CharacterSheetDialog({
   /** The release's gear catalog and currency: names of gear stacks and the unit of money. */
   economy?: SheetEconomy
 }) {
+  const closeAtTop = useContext(CloseAtTopContext)
+  const Header = closeAtTop ? DialogTopBar : DialogHeader
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -120,12 +133,12 @@ export function CharacterSheetDialog({
         </Button>
       </DialogTrigger>
       <DialogContent>
-        <DialogHeader>
+        <Header>
           <DialogTitle>{character.name}</DialogTitle>
           <DialogDescription>
             The sheet to read. Edit it from the Characters panel.
           </DialogDescription>
-        </DialogHeader>
+        </Header>
         {sheet.length === 0 && (
           <p className="text-muted-foreground">This release has no sheet fields.</p>
         )}

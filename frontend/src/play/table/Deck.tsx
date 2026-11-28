@@ -3,17 +3,16 @@ import { useState } from 'react'
 import { Button } from '@/shared/ui/button'
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
-  DialogHeader,
+  DialogTopBar,
   DialogTitle,
   DialogTrigger,
 } from '@/shared/ui/dialog'
 
 import type { Campaign } from '../campaigns/useCampaigns'
 import type { FlowRunCommand, ScenePick, useFlowRunCommand } from '../flow/useFlowRun'
-import { CardBack } from './CardBack'
+import { CardStack } from './CardBack'
 
 type Command = ReturnType<typeof useFlowRunCommand>
 type OfferedCard = ScenePick['cards'][number]
@@ -124,7 +123,7 @@ export function Deck({
           aria-label={`Deck, face down. Next: ${flowRun?.next ?? 'no guided flow'}`}
           className={pileClass}
         >
-          <CardBack image={backImage} />
+          <CardStack image={backImage} />
         </button>
         {caption}
       </div>
@@ -144,7 +143,7 @@ export function Deck({
             send({ type: 'pickByRoll' })
           }}
         >
-          <CardBack image={backImage} />
+          <CardStack image={backImage} />
         </button>
         {caption}
         {alert}
@@ -165,7 +164,7 @@ export function Deck({
             setTurned(!turned)
           }}
         >
-          <CardBack image={backImage} />
+          <CardStack image={backImage} />
         </button>
         {caption}
         {turned && (
@@ -188,7 +187,7 @@ export function Deck({
           aria-label="Deck, the table rolled a card"
           className={pileClass}
         >
-          <CardBack image={backImage} />
+          <CardStack image={backImage} />
         </button>
         {caption}
         <Reveal animation="table-flip">
@@ -203,7 +202,7 @@ export function Deck({
     return (
       <div className="flex flex-col items-center gap-1">
         <button type="button" disabled aria-label="Deck, one card drawn" className={pileClass}>
-          <CardBack image={backImage} />
+          <CardStack image={backImage} />
         </button>
         {caption}
         <Reveal animation="table-slide">
@@ -223,17 +222,17 @@ export function Deck({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <button type="button" aria-label="Choose the next Scene Type" className={pileClass}>
-            <CardBack image={backImage} />
+            <CardStack image={backImage} />
           </button>
         </DialogTrigger>
         {caption}
         <DialogContent className="max-h-dvh w-screen max-w-none rounded-none text-base sm:w-[min(100vw-2rem,64rem)] sm:rounded-xl">
-          <DialogHeader>
+          <DialogTopBar>
             <DialogTitle>Choose the next Scene Type</DialogTitle>
             <DialogDescription>
               The deck offers these cards. Play one to start the scene.
             </DialogDescription>
-          </DialogHeader>
+          </DialogTopBar>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {pick.cards.map((card) => (
               <PlayableCard
@@ -246,11 +245,6 @@ export function Deck({
             ))}
           </div>
           {alert}
-          <DialogClose asChild>
-            <Button type="button" variant="outline">
-              Close
-            </Button>
-          </DialogClose>
         </DialogContent>
       </Dialog>
     </div>

@@ -138,6 +138,82 @@ describe('the Campaign menu', () => {
     expect(fakeApi.requests).not.toContain(`PUT ${path}/play-mode`)
   })
 
+  describe('while a change is pending', () => {
+    /** A PUT that hangs until `answer()`, which confirms the mode the request asked for. */
+    function hangingPut(initial: Campaign) {
+      const puts: unknown[] = []
+      let release: () => void = () => undefined
+      const gate = new Promise<void>((resolve) => {
+        release = resolve
+      })
+      const put: FakeHandler = async (request) => {
+        const body = (await request.json()) as { playMode: Campaign['playMode'] }
+        puts.push(body)
+        await gate
+        return Response.json({ ...initial, playMode: body.playMode })
+      }
+      return { put, puts, answer: release }
+    }
+
+    it('keeps the view and disables the "Play on" items', async () => {
+      const user = userEvent.setup()
+      const { put, puts } = hangingPut(inMode('page'))
+      renderCampaign(inMode('page'), { put })
+      await onThePage()
+
+      await user.click((await openMenu(user)).getByRole('menuitemradio', { name: 'Table' }))
+      await waitFor(() => {
+        expect(puts).toHaveLength(1)
+      })
+      const menu = await openMenu(user)
+
+      expect(menu.getByRole('menuitemradio', { name: 'Table' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      )
+      expect(menu.getByRole('menuitemradio', { name: 'Page' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      )
+      expect(menu.getByRole('menuitemradio', { name: 'Page' })).toBeChecked()
+      await user.keyboard('{Escape}')
+      expect(await onThePage()).toBeInTheDocument()
+      expect(screen.queryByRole('complementary', { name: 'Your side' })).not.toBeInTheDocument()
+    })
+
+    it('sends no second request when the other mode is picked again', async () => {
+      const user = userEvent.setup()
+      const { put, puts } = hangingPut(inMode('page'))
+      renderCampaign(inMode('page'), { put })
+      await onThePage()
+
+      await user.click((await openMenu(user)).getByRole('menuitemradio', { name: 'Table' }))
+      await waitFor(() => {
+        expect(puts).toHaveLength(1)
+      })
+      await user.click((await openMenu(user)).getByRole('menuitemradio', { name: 'Table' }))
+
+      expect(puts).toEqual([{ playMode: 'table' }])
+    })
+
+    it('switches the view once the server has answered, and the items work again', async () => {
+      const user = userEvent.setup()
+      const { put, puts, answer } = hangingPut(inMode('page'))
+      renderCampaign(inMode('page'), { put })
+      await onThePage()
+
+      await user.click((await openMenu(user)).getByRole('menuitemradio', { name: 'Table' }))
+      await waitFor(() => {
+        expect(puts).toHaveLength(1)
+      })
+      answer()
+
+      expect(await onTheTable()).toBeInTheDocument()
+      const menu = await openMenu(user)
+      expect(menu.getByRole('menuitemradio', { name: 'Page' })).not.toHaveAttribute('aria-disabled')
+    })
+  })
+
   it('keeps the view and shows the refusal when the server does not change the mode', async () => {
     const user = userEvent.setup()
     renderCampaign(inMode('page'), {

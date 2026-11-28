@@ -31,8 +31,8 @@ const isPlayMode = (value: string): value is PlayMode =>
 /**
  * The "Campaign" menu (D2 of play-table-rework), in the header of the Table and of the Page: the
  * actions on the whole campaign, and "Play on", which changes the play mode. The current mode is
- * checked; picking it again sends nothing. The view changes once the server has confirmed, and a
- * refusal shows beside the menu. The dialogs the actions open live beside the menu, not in it, so
+ * checked; picking it again sends nothing. The view changes once the server has confirmed; until
+ * then the items are disabled, so one change is in flight at a time. A refusal shows beside the menu. The dialogs the actions open live beside the menu, not in it, so
  * closing the menu does not close them.
  */
 export function CampaignMenu({ campaign }: { campaign: Campaign }) {
@@ -61,13 +61,13 @@ export function CampaignMenu({ campaign }: { campaign: Campaign }) {
             aria-label="Play on"
             value={campaign.playMode}
             onValueChange={(value) => {
-              if (isPlayMode(value) && value !== campaign.playMode) {
+              if (isPlayMode(value) && value !== campaign.playMode && !changePlayMode.isPending) {
                 changePlayMode.mutate(value)
               }
             }}
           >
             {playModes.map(({ mode, label }) => (
-              <DropdownMenuRadioItem key={mode} value={mode}>
+              <DropdownMenuRadioItem key={mode} value={mode} disabled={changePlayMode.isPending}>
                 {label}
               </DropdownMenuRadioItem>
             ))}

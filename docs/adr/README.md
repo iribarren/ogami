@@ -58,6 +58,7 @@ Why Ogami is built the way it is. One decision per record, in Nygard format ([AD
 | 0052 | [Studio flow map: editing on the diagram](0052-studio-flow-map-editing-on-the-diagram.md) | Accepted |
 | 0053 | [Card images stored in PostgreSQL, pinned by releases](0053-card-image-storage.md) | Accepted |
 | 0054 | [The tabletop is a third presentation of the FlowRun](0054-play-tabletop.md) | Accepted |
+| 0055 | [A campaign has a play mode: Table or Page](0055-campaign-play-mode.md) | Accepted |
 
 ## Template
 

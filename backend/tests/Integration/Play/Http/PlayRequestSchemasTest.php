@@ -24,7 +24,7 @@ final class PlayRequestSchemasTest extends WebTestCase
      */
     public static function playRequestSchemas(): iterable
     {
-        yield 'create campaign' => ['CreateCampaignRequest', ['name', 'gameSystemKey'], ['flowKey']];
+        yield 'create campaign' => ['CreateCampaignRequest', ['name', 'gameSystemKey'], ['flowKey', 'playMode']];
         yield 'transfer campaign' => ['TransferCampaignRequest', ['name', 'characterIds'], ['flowKey']];
         yield 'start scene' => ['StartSceneRequest', [], ['title', 'sceneType']];
         yield 'switch Scene Type' => ['SwitchSceneTypeRequest', ['sceneType'], []];
@@ -37,6 +37,7 @@ final class PlayRequestSchemasTest extends WebTestCase
         yield 'complete FlowRun step' => ['CompleteFlowStepRequest', ['stepKey'], ['text', 'optionKey', 'likelihood', 'chaosFactor', 'pickedIds', 'characterId', 'difficulty', 'situational', 'checkKey', 'buy', 'sell']];
         yield 'edit scene cast' => ['EditSceneCastRequest', ['npcIds'], ['characterIds']];
         yield 'rename scene' => ['RenameSceneRequest', ['title'], []];
+        yield 'change play mode' => ['ChangeCampaignPlayModeRequest', ['playMode'], []];
         yield 'edit session party' => ['EditSessionPartyRequest', ['characterIds'], []];
         yield 'skip FlowRun step' => ['SkipFlowStepRequest', ['stepKey'], []];
         yield 'pick Scene Type' => ['PickSceneTypeRequest', ['sceneType'], []];

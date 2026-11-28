@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Play\Domain\Campaign\Upgrade;
 use App\Play\Domain\Campaign\Campaign;
 use App\Play\Domain\Campaign\CampaignId;
 use App\Play\Domain\Campaign\PinnedRelease;
+use App\Play\Domain\Campaign\PlayMode;
 use App\Play\Domain\GameSystem\FactSlot;
 use App\Play\Domain\GameSystem\Flow\Flow;
 use App\Play\Domain\GameSystem\Flow\FlowView;
@@ -71,7 +72,7 @@ final class UpgradeFixtures
     /**
      * @param list<Tracker> $trackers the Trackers of the pinned release, started at their initial values
      */
-    public static function campaign(GameSystemSnapshot $pinned, ?Flow $flow = null, array $trackers = []): Campaign
+    public static function campaign(GameSystemSnapshot $pinned, ?Flow $flow = null, array $trackers = [], PlayMode $playMode = PlayMode::Page): Campaign
     {
         return Campaign::create(
             CampaignId::fromString('campaign-1'),
@@ -81,6 +82,7 @@ final class UpgradeFixtures
             new \DateTimeImmutable('2026-10-12T09:00:00+00:00'),
             $trackers,
             $flow,
+            $playMode,
         );
     }
 }

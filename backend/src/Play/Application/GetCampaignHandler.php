@@ -76,6 +76,7 @@ final readonly class GetCampaignHandler implements QueryHandler
             array_map(FactSlotView::of(...), $snapshot->factSlots()),
             array_map(static fn (Fact $fact): FactView => self::fact($fact, $campaign, $snapshot), $campaign->facts($snapshot)),
             array_map(static fn (Character $character): CharacterView => CharacterView::of($character, $snapshot->sheet(), $trackerValues), $campaign->characters()),
+            $campaign->playMode(),
         );
     }
 

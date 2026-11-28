@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Play\Application;
 
 use App\Play\Domain\Campaign\FlowRun\FlowRunView;
+use App\Play\Domain\Campaign\PlayMode;
 
 /**
  * One campaign as its owner plays it: the pinned release, sessions with their scenes, the current
- * session and scene, the oracles of the pinned release, its Trackers with the campaign's values,
+ * session and scene, the play mode, the oracles of the pinned release, its Trackers with the campaign's values,
  * the Flow played (null when played freely) with the FlowRun guiding it, the release's Flows and
  * Scene Types, Tags and Checks, and the campaign's NPCs, Threads, Places, Fact slots, facts and Characters.
  */
@@ -53,6 +54,7 @@ final readonly class CampaignView
         public array $factSlots,
         public array $facts,
         public array $characters,
+        public PlayMode $playMode,
     ) {
     }
 }

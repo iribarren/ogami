@@ -22,6 +22,7 @@ use App\Play\Domain\Campaign\Lists\NpcId;
 use App\Play\Domain\Campaign\Lists\Thread;
 use App\Play\Domain\Campaign\Lists\ThreadId;
 use App\Play\Domain\Campaign\PinnedRelease;
+use App\Play\Domain\Campaign\PlayMode;
 use App\Play\Domain\Campaign\Scene;
 use App\Play\Domain\Campaign\Upgrade\CampaignUpToDate;
 use App\Play\Domain\Campaign\Upgrade\ReleaseUpgradeChanged;
@@ -87,6 +88,19 @@ final class CampaignReleaseUpgradeTest extends TestCase
         );
         self::assertEquals($expected, $campaign);
         self::assertSame(2, $campaign->pinnedRelease()->releaseVersion());
+    }
+
+    #[Test]
+    public function theUpgradeKeepsThePlayMode(): void
+    {
+        $pinned = UpgradeFixtures::release(1);
+        $campaign = UpgradeFixtures::campaign($pinned, playMode: PlayMode::Table);
+        $target = UpgradeFixtures::release(2);
+
+        $campaign->upgradeRelease($pinned, $target, $campaign->planReleaseUpgrade($pinned, $target)->fingerprint(), $this->at);
+
+        self::assertSame(2, $campaign->pinnedRelease()->releaseVersion());
+        self::assertSame(PlayMode::Table, $campaign->playMode());
     }
 
     #[Test]

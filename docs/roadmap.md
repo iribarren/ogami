@@ -127,6 +127,7 @@ B34–B38 are the visual features planned on 2026-11-27. Build them next, in the
 | B37 | `manual-flavor-images` | Manual | — | Flavor illustrations in the manual: an art style guide per game (Dogwatch, Hard Country) and a neutral house style for the Studio and Play chapters; placements with their prompt and alt text shown until the image lands; images in the web and Paper editions; AI images credited |
 | B38 | `play-tabletop` ([#438](https://github.com/iribarren/ogami/issues/438)) | Play | B34–B37 | A virtual tabletop view of a campaign: a mat where drawn scene cards are laid, the flow's decks, a dice tray and the journal as a notebook to open. Presentation only, beside the current Play page, which stays untouched. Starts with its own brainstorming session |
 | B39 | `manual-image-credit` ([#437](https://github.com/iribarren/ogami/issues/437)) | Manual | B37 | Name the image generator in the illustration credit once it is chosen: replace `‹image tool›` in both credits chapters and in the content pin. Follow-up of `manual-flavor-images` |
+| B40 | `play-table-rework` ([#443](https://github.com/iribarren/ogami/issues/443)) | Play | B38 | Make the table an independent way to play a campaign: a per-campaign play mode (Table or Page), the whole campaign played from the table, every game element on it, and a layout that follows a new game from top to bottom. Follow-up of the first `play-tabletop` playtest |
 
 ## Starter prompts
 

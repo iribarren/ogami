@@ -12,6 +12,7 @@ use App\Play\Domain\Campaign\InvalidCampaignOwner;
 use App\Play\Domain\Campaign\InvalidSceneTitle;
 use App\Play\Domain\Campaign\NoCurrentSession;
 use App\Play\Domain\Campaign\PinnedRelease;
+use App\Play\Domain\Campaign\PlayMode;
 use App\Play\Domain\Campaign\Scene;
 use App\Play\Domain\Campaign\Session;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -47,6 +48,47 @@ final class CampaignTest extends TestCase
         self::assertSame([], $campaign->sessions());
         self::assertNull($campaign->currentSession());
         self::assertNull($campaign->currentScene());
+    }
+
+    #[Test]
+    public function aNewCampaignIsPlayedOnThePageUnlessToldOtherwise(): void
+    {
+        self::assertSame(PlayMode::Page, $this->campaign()->playMode());
+    }
+
+    #[Test]
+    public function aNewCampaignCanBeCreatedToPlayOnTheTable(): void
+    {
+        $campaign = Campaign::create(CampaignId::fromString(self::ID), 'user-1', 'The Long Road', PinnedRelease::of('free-journal', 1, 'Free journal'), new \DateTimeImmutable('2026-10-06 10:00:00'), playMode: PlayMode::Table);
+
+        self::assertSame(PlayMode::Table, $campaign->playMode());
+    }
+
+    #[Test]
+    public function aReconstitutedCampaignKeepsItsPlayModeAndReadsAsThePageWithoutOne(): void
+    {
+        $args = [CampaignId::fromString(self::ID), 'user-1', 'The Long Road', PinnedRelease::of('free-journal', 1, 'Free journal'), new \DateTimeImmutable('2026-10-06 10:00:00'), []];
+
+        self::assertSame(PlayMode::Table, Campaign::reconstitute(...$args, playMode: PlayMode::Table)->playMode());
+        self::assertSame(PlayMode::Page, Campaign::reconstitute(...$args)->playMode());
+    }
+
+    #[Test]
+    public function thePlayModeChangesBothWaysAndTheSameModeChangesNothing(): void
+    {
+        $campaign = $this->campaignInSession();
+        $before = clone $campaign;
+
+        $campaign->changePlayMode(PlayMode::Page);
+        self::assertEquals($before, $campaign);
+
+        $campaign->changePlayMode(PlayMode::Table);
+        self::assertSame(PlayMode::Table, $campaign->playMode());
+        $campaign->changePlayMode(PlayMode::Table);
+        self::assertSame(PlayMode::Table, $campaign->playMode());
+
+        $campaign->changePlayMode(PlayMode::Page);
+        self::assertEquals($before, $campaign);
     }
 
     #[Test]

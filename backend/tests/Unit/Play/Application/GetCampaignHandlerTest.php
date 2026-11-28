@@ -42,6 +42,7 @@ use App\Play\Domain\Campaign\Lists\NpcId;
 use App\Play\Domain\Campaign\Lists\PlaceId;
 use App\Play\Domain\Campaign\Lists\ThreadId;
 use App\Play\Domain\Campaign\PinnedRelease;
+use App\Play\Domain\Campaign\PlayMode;
 use App\Play\Domain\Campaign\Scene;
 use App\Play\Domain\Campaign\Session;
 use App\Play\Domain\GameSystem\FactSlot;
@@ -128,6 +129,7 @@ final class GetCampaignHandlerTest extends TestCase
             [],
             [],
             [],
+            PlayMode::Page,
         ), $view);
     }
 

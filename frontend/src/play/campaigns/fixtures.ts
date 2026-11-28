@@ -181,6 +181,7 @@ export const lostMineCampaign: Campaign = {
   factSlots: [],
   facts: [],
   characters: [],
+  playMode: 'page',
 }
 
 /** `lostMineCampaign` right after starting session 3: no scene yet. */
@@ -233,6 +234,7 @@ export function newCampaign(name: string, gameSystem: GameSystemSummary): Campai
     factSlots: [],
     facts: [],
     characters: [],
+    playMode: 'page',
   }
 }
 

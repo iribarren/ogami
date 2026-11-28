@@ -14,7 +14,7 @@ use OpenApi\Attributes as OA;
  * session and scene, the oracles of the pinned release, its Trackers with the campaign's values,
  * the Flow played, the release's Flows, Scene Types and Tags, and the campaign's NPCs, Threads, Places, Fact slots, facts and Characters.
  */
-#[OA\Schema(required: ['id', 'name', 'createdAt', 'pinnedRelease', 'sessions', 'currentSessionNumber', 'currentSceneNumber', 'oracleTables', 'likelihoodOracles', 'trackers', 'flowKey', 'flowRun', 'flows', 'sceneTypes', 'tags', 'checks', 'npcs', 'threads', 'places', 'factSlots', 'facts', 'characters'])]
+#[OA\Schema(required: ['id', 'name', 'createdAt', 'pinnedRelease', 'sessions', 'currentSessionNumber', 'currentSceneNumber', 'oracleTables', 'likelihoodOracles', 'trackers', 'flowKey', 'flowRun', 'flows', 'sceneTypes', 'tags', 'checks', 'npcs', 'threads', 'places', 'factSlots', 'facts', 'characters', 'playMode'])]
 final readonly class CampaignResponse
 {
     /**
@@ -134,6 +134,8 @@ final readonly class CampaignResponse
             items: new OA\Items(ref: new Model(type: CharacterResponse::class)),
         )]
         public array $characters,
+        #[OA\Property(description: 'How the campaign is played: on the Table or on the Page; campaigns created before play modes are played on the Page.', example: 'page', enum: ['table', 'page'])]
+        public string $playMode,
     ) {
     }
 
@@ -162,6 +164,7 @@ final readonly class CampaignResponse
             array_map(FactSlotResponse::fromView(...), $view->factSlots),
             array_map(FactResponse::fromView(...), $view->facts),
             array_map(CharacterResponse::fromView(...), $view->characters),
+            $view->playMode->value,
         );
     }
 }

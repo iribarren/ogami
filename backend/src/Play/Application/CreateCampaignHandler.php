@@ -12,6 +12,8 @@ use App\Play\Domain\Campaign\InvalidCampaignId;
 use App\Play\Domain\Campaign\InvalidCampaignName;
 use App\Play\Domain\Campaign\InvalidCampaignOwner;
 use App\Play\Domain\Campaign\PinnedRelease;
+use App\Play\Domain\Campaign\PlayMode;
+use App\Play\Domain\Campaign\UnknownPlayMode;
 use App\Play\Domain\GameSystem\GameSystemReleaseNotFound;
 use App\Play\Domain\GameSystem\UnknownFlow;
 use App\Shared\Application\Bus\CommandHandler;
@@ -32,10 +34,12 @@ final readonly class CreateCampaignHandler implements CommandHandler
      * @throws UnknownFlow               when the latest release has no Flow with the given key
      * @throws InvalidCampaignOwner
      * @throws InvalidCampaignName
+     * @throws UnknownPlayMode           when the play mode is neither "table" nor "page"
      */
     public function __invoke(CreateCampaign $command): void
     {
         $id = CampaignId::fromString($command->campaignId);
+        $playMode = null === $command->playMode ? PlayMode::Page : PlayMode::parse($command->playMode);
         if ($this->campaigns->ofId($id) instanceof Campaign) {
             throw CampaignAlreadyExists::withId($id);
         }
@@ -51,6 +55,7 @@ final readonly class CreateCampaignHandler implements CommandHandler
             $this->clock->now(),
             $latest->trackers(),
             $flow,
+            $playMode,
         ));
     }
 }

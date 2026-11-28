@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-28
+- **Amended by:** [ADR 0055](0055-campaign-play-mode.md) (decision 1: the table is no longer a view beside the Play page, linked by a header button)
 
 ## Context
 

@@ -72,6 +72,12 @@
                 <option name="default">[]</option>
             </options>
         </field>
+        <!-- How the campaign is played (ADR 0055); rows stored before play modes hold the default, the Page. -->
+        <field name="playMode" type="string" column="play_mode" length="16" enum-type="App\Play\Domain\Campaign\PlayMode">
+            <options>
+                <option name="default">page</option>
+            </options>
+        </field>
         <field name="flowRun" type="play_campaign_flow_run" column="flow_run" nullable="true">
             <options>
                 <option name="jsonb">true</option>

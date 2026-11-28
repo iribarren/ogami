@@ -19,6 +19,8 @@ use App\Play\Application\CampaignNotFound;
 use App\Play\Application\CampaignSummaryView;
 use App\Play\Application\CampaignView;
 use App\Play\Application\CastMemberView;
+use App\Play\Application\ChangeCampaignPlayMode;
+use App\Play\Application\ChangeCampaignPlayModeHandler;
 use App\Play\Application\CharacterView;
 use App\Play\Application\CloseNpc;
 use App\Play\Application\CloseNpcHandler;
@@ -125,6 +127,7 @@ use App\Play\Domain\Campaign\Lists\UnknownNpc;
 use App\Play\Domain\Campaign\Lists\UnknownReleaseTag;
 use App\Play\Domain\Campaign\NoCurrentScene;
 use App\Play\Domain\Campaign\NoCurrentSession;
+use App\Play\Domain\Campaign\PlayMode;
 use App\Play\Domain\Campaign\SessionAlreadyUnderWay;
 use App\Play\Domain\Campaign\Transfer\TransferFromOutdatedRelease;
 use App\Play\Domain\Campaign\Upgrade\CampaignUpToDate;
@@ -203,6 +206,7 @@ final class PlayContext implements Context
     private readonly SkipFlowStepHandler $skipFlowStep;
     private readonly PickSceneTypeHandler $pickSceneType;
     private readonly EndFlowSceneHandler $endFlowScene;
+    private readonly ChangeCampaignPlayModeHandler $changeCampaignPlayMode;
     private readonly PauseGuidanceHandler $pauseGuidance;
     private readonly ResumeGuidanceHandler $resumeGuidance;
     private readonly PreviewReleaseUpgradeHandler $previewReleaseUpgrade;
@@ -320,6 +324,7 @@ final class PlayContext implements Context
         $this->skipFlowStep = new SkipFlowStepHandler($owned, $campaigns, $this->releases, new ScriptedRandomNumberGenerator(), $clock, $outcomes);
         $this->pickSceneType = new PickSceneTypeHandler($owned, $campaigns, $this->releases, new ScriptedRandomNumberGenerator(), $clock, $outcomes);
         $this->endFlowScene = new EndFlowSceneHandler($owned, $campaigns, $this->releases, new ScriptedRandomNumberGenerator(), $clock, $outcomes);
+        $this->changeCampaignPlayMode = new ChangeCampaignPlayModeHandler($owned, $campaigns);
         $this->pauseGuidance = new PauseGuidanceHandler($owned, $campaigns, $clock);
         $this->resumeGuidance = new ResumeGuidanceHandler($owned, $campaigns, $this->releases, new ScriptedRandomNumberGenerator(), $clock, $outcomes);
         $this->previewReleaseUpgrade = new PreviewReleaseUpgradeHandler($owned, $this->releases);
@@ -392,6 +397,27 @@ final class PlayContext implements Context
     {
         $this->createCampaign($name, $key);
         Assert::assertNull($this->failure, $this->failure?->getMessage() ?? '');
+    }
+
+    #[Given('I created the campaign :name with the GameSystem :key to play on the :playMode')]
+    #[When('I create the campaign :name with the GameSystem :key to play on the :playMode')]
+    public function iCreateTheCampaignToPlayOn(string $name, string $key, string $playMode): void
+    {
+        $this->createCampaign($name, $key, playMode: strtolower($playMode));
+        Assert::assertNull($this->failure, $this->failure?->getMessage() ?? '');
+    }
+
+    #[When('I change my campaign to play on the :playMode')]
+    public function iChangeMyCampaignToPlayOn(string $playMode): void
+    {
+        $this->attempt(fn () => ($this->changeCampaignPlayMode)(new ChangeCampaignPlayMode($this->campaignId(), self::ME, PlayMode::parse(strtolower($playMode)))));
+        Assert::assertNull($this->failure, $this->failure?->getMessage() ?? '');
+    }
+
+    #[Then('my campaign is played on the :playMode')]
+    public function myCampaignIsPlayedOn(string $playMode): void
+    {
+        Assert::assertSame(strtolower($playMode), $this->myCampaign()->playMode->value);
     }
 
     #[When('I try to create the campaign :name with the GameSystem :key')]
@@ -1251,10 +1277,10 @@ final class PlayContext implements Context
         Assert::assertSame([$this->campaignId()], array_map(static fn (CampaignSummaryView $campaign): string => $campaign->id, ($this->listMyCampaigns)(new ListMyCampaigns(self::ME))));
     }
 
-    private function createCampaign(string $name, string $key, ?string $flow = null): void
+    private function createCampaign(string $name, string $key, ?string $flow = null, ?string $playMode = null): void
     {
         $id = $this->ids->generate()->toString();
-        $this->attempt(fn () => ($this->createCampaign)(new CreateCampaign($id, self::ME, $name, $key, $flow)));
+        $this->attempt(fn () => ($this->createCampaign)(new CreateCampaign($id, self::ME, $name, $key, $flow, $playMode)));
         if (!$this->failure instanceof \Throwable) {
             $this->campaignId = $id;
         }

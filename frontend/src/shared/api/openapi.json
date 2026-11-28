@@ -1315,7 +1315,7 @@
                         }
                     },
                     "400": {
-                        "description": "The JSON body is malformed, has no string \"name\" or \"gameSystemKey\", or a \"flowKey\" that is not a string.",
+                        "description": "The JSON body is malformed, has no string \"name\" or \"gameSystemKey\", or a \"flowKey\" or \"playMode\" that is not a string.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1375,7 +1375,7 @@
                         }
                     },
                     "422": {
-                        "description": "The name is blank or too long, or Play cannot read the latest release of the GameSystem yet.",
+                        "description": "The name is blank or too long, the play mode is neither \"table\" nor \"page\", or Play cannot read the latest release of the GameSystem yet.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1821,6 +1821,117 @@
                     },
                     "422": {
                         "description": "A formula of a band bound or tracker Effect value divides by zero or overflows; nothing changed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/campaigns/{campaignId}/play-mode": {
+            "put": {
+                "tags": [
+                    "Play"
+                ],
+                "summary": "Change how one of my campaigns is played: on the Table or on the Page",
+                "operationId": "changePlayMode",
+                "parameters": [
+                    {
+                        "name": "campaignId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangeCampaignPlayModeRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The campaign with its new play mode; the same mode again changes nothing.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CampaignResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The JSON body is malformed or has no string \"playMode\".",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No session.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The user is not a solo player.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No campaign of the player has this id.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Another request changed the campaign meanwhile.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is not JSON.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The play mode is neither \"table\" nor \"page\".",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -12662,6 +12773,16 @@
                         "type": "string",
                         "example": "heist",
                         "nullable": true
+                    },
+                    "playMode": {
+                        "description": "How the campaign is played: on the Table or on the Page; absent or null for the Page.",
+                        "type": "string",
+                        "example": "table",
+                        "nullable": true,
+                        "enum": [
+                            "table",
+                            "page"
+                        ]
                     }
                 },
                 "type": "object"
@@ -14702,7 +14823,8 @@
                     "places",
                     "factSlots",
                     "facts",
-                    "characters"
+                    "characters",
+                    "playMode"
                 ],
                 "properties": {
                     "id": {
@@ -14844,6 +14966,15 @@
                         "items": {
                             "$ref": "#/components/schemas/CharacterResponse"
                         }
+                    },
+                    "playMode": {
+                        "description": "How the campaign is played: on the Table or on the Page; campaigns created before play modes are played on the Page.",
+                        "type": "string",
+                        "example": "page",
+                        "enum": [
+                            "table",
+                            "page"
+                        ]
                     }
                 },
                 "type": "object"
@@ -14877,6 +15008,23 @@
                         "description": "The key of a Scene Type of the campaign's pinned release.",
                         "type": "string",
                         "example": "firefight"
+                    }
+                },
+                "type": "object"
+            },
+            "ChangeCampaignPlayModeRequest": {
+                "required": [
+                    "playMode"
+                ],
+                "properties": {
+                    "playMode": {
+                        "description": "How the campaign is played from now on: on the Table or on the Page.",
+                        "type": "string",
+                        "example": "table",
+                        "enum": [
+                            "table",
+                            "page"
+                        ]
                     }
                 },
                 "type": "object"

@@ -91,6 +91,7 @@ The ubiquitous language of Ogami. Use these terms, spelled this way, in code, te
 | Term | Definition | Context |
 |---|---|---|
 | Campaign | A solo player's ongoing game, pinned to one GameSystem release. Only its owner sees it | Play |
+| Play mode | How a campaign is played: on the Table (a mat with every game element on it) or on the Page (the Play page). Chosen when the campaign is created and changeable later; campaigns created before play modes are played on the Page | Play |
 | Pinned release | The GameSystem release a campaign uses: the latest release of the chosen GameSystem when the campaign is created, stored as key and release version. Newer releases never change it ([ADR 0014](../adr/0014-campaigns-pinned-to-their-release.md)) | Play |
 | Character | A sheet instance: a sheet template filled in for one campaign. A Campaign has zero or more; an NPC can be promoted to a Character | Play |
 | Session | One real-world sitting of play within a campaign, numbered from 1; not an in-story night or day. It has a party and ends with "End session" (while guided, between scenes). One session is open at a time: it has to end before the next starts. The latest session is the current session | Play |

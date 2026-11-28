@@ -19,3 +19,23 @@ export function CardBack({ image, className }: { image: string | null; className
     />
   )
 }
+
+/**
+ * The deck as a stack of card backs (D9): two more backs peek out under the top one. They are
+ * decoration, so the stack keeps the size and the accessible name of its button.
+ */
+export function CardStack({ image }: { image: string | null }) {
+  return (
+    <span className="relative mr-2 mb-2 block">
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 translate-x-2 translate-y-2 rounded-lg border bg-primary/20 shadow-[var(--table-card-shadow)]"
+      />
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 translate-x-1 translate-y-1 rounded-lg border bg-primary/20 shadow-[var(--table-card-shadow)]"
+      />
+      <CardBack image={image} className="relative" />
+    </span>
+  )
+}

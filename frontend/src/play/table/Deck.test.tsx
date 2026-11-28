@@ -112,3 +112,14 @@ describe('the deck', () => {
     expect((await deck.findByRole('alert')).textContent).toContain('Not now.')
   })
 })
+
+describe('the deck stack', () => {
+  it('is a stack of card backs: the top one and two more peeking out under it', async () => {
+    renderTableOf(guided(atStep(promptStep)))
+
+    const deck = await screen.findByRole('button', { name: /^Deck, face down/ })
+
+    expect(within(deck).getAllByTestId('card-back')).toHaveLength(1)
+    expect(deck.querySelectorAll('[aria-hidden="true"]')).toHaveLength(3)
+  })
+})

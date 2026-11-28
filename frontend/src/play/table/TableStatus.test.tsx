@@ -55,7 +55,7 @@ describe('the status bar', () => {
 
     const button = (await bar()).getByRole('button', { name: 'Continue the scene' })
     await user.click(button)
-    expect(await screen.findByRole('dialog', { name: 'Scene: Into the dark' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Scene: Into the dark' })).toBeInTheDocument()
 
     await user.keyboard('{Escape}')
     await waitFor(() => {

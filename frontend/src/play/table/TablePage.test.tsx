@@ -98,12 +98,8 @@ describe('TablePage', () => {
 
       await user.click(await screen.findByRole('button', { name: 'Open scene Into the dark' }))
       const lists = within(await screen.findByRole('navigation', { name: 'Lists' }))
-      // Open scene or not, the columns are in the page; a dialog only hides them from the tree.
       const toggle = () =>
-        within(screen.getByRole('complementary', { name: column, hidden: true })).getByRole(
-          'button',
-          { name, hidden: true },
-        )
+        within(screen.getByRole('complementary', { name: column })).getByRole('button', { name })
       expect(toggle()).toHaveAttribute('aria-expanded', 'false')
 
       await user.click(lists.getByRole('button', { name }))

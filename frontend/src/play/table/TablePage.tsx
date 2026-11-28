@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Dices, Layers } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 import { useCampaignTheme } from '@/shared/theme/useCampaignTheme'
 
@@ -29,6 +29,7 @@ import { ScenePanel } from './ScenePanel'
 import { StatusBar } from './StatusBar'
 import { TableHeader } from './TableHeader'
 import { TableLayout } from './TableLayout'
+import { useReturnFocus } from './useReturnFocus'
 
 /**
  * `/play/campaigns/$campaignId/table`: the campaign as a table (ADR 0054). It reads the same
@@ -91,11 +92,15 @@ function TableState({
 function Table({ campaign, release }: { campaign: Campaign; release: CampaignRelease }) {
   // The whole viewport belongs to the campaign, so the release's Theme covers the header too.
   useCampaignTheme(campaign.pinnedRelease.theme)
-  // One command state for the deck and the scene panel, as the Play page shares it.
+  // One command state for the deck and the open scene, as the Play page shares it.
   const command = useFlowRunCommand(campaign.id)
-  // Kept here, not in the panel: a campaign refetch after a command must not close it.
+  // Kept here, not in the scene: a campaign refetch after a command must not close it.
   const [sceneOpen, setSceneOpen] = useState(false)
   const opener = useRef<HTMLElement | null>(null)
+  const closeScene = useCallback(() => {
+    setSceneOpen(false)
+  }, [])
+  useReturnFocus(sceneOpen, opener)
 
   return (
     <OpenListProvider value={openList}>
@@ -113,13 +118,17 @@ function Table({ campaign, release }: { campaign: Campaign; release: CampaignRel
           />
         }
         mat={
-          <Mat
-            mat={matOf(campaign)}
-            onOpenScene={(card) => {
-              opener.current = card
-              setSceneOpen(true)
-            }}
-          />
+          sceneOpen ? (
+            <ScenePanel campaign={campaign} command={command} onClose={closeScene} />
+          ) : (
+            <Mat
+              mat={matOf(campaign)}
+              onOpenScene={(card) => {
+                opener.current = card
+                setSceneOpen(true)
+              }}
+            />
+          )
         }
         notebook={<Notebook campaign={campaign} />}
         left={
@@ -143,13 +152,6 @@ function Table({ campaign, release }: { campaign: Campaign; release: CampaignRel
             <FactsPlayPanel campaign={campaign} />
           </>
         }
-      />
-      <ScenePanel
-        campaign={campaign}
-        command={command}
-        open={sceneOpen}
-        onOpenChange={setSceneOpen}
-        opener={opener}
       />
     </OpenListProvider>
   )

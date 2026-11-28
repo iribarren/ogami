@@ -1,8 +1,10 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import type { Campaign } from '../campaigns/useCampaigns'
 import { atStep, guided, promptStep } from '../flow/fixtures'
+import { miniRelease } from '@/shared/print/testRelease'
+import { ReferenceBand } from './ReferenceBand'
 import { renderTableOf } from './testTable'
 
 // The test release plays the flow "tour", whose phases are "road" and "end".
@@ -109,5 +111,25 @@ describe('the reference band', () => {
 
     expect(await screen.findByRole('heading', { name: 'The lost mine' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Reference' })).not.toBeInTheDocument()
+  })
+
+  it('follows the remembered choice of another campaign without a remount', () => {
+    const mini = miniRelease()
+    const content = {
+      ...mini,
+      flows: mini.flows.map((flow) => ({ ...flow, key: 'tour', name: 'Tour' })),
+    }
+    const first = onRoad()
+    const second = { ...onRoad(), id: 'second-campaign' }
+    localStorage.setItem(key(first), 'open')
+    localStorage.setItem(key(second), 'closed')
+
+    const { rerender } = render(<ReferenceBand campaign={first} content={content} />)
+    expect(screen.getByRole('button', { name: /Hide the reference/ })).toBeInTheDocument()
+
+    rerender(<ReferenceBand campaign={second} content={content} />)
+    expect(screen.getByRole('button', { name: /Show the reference/ })).toBeInTheDocument()
+    rerender(<ReferenceBand campaign={first} content={content} />)
+    expect(screen.getByRole('button', { name: /Hide the reference/ })).toBeInTheDocument()
   })
 })

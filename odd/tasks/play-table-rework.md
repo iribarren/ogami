@@ -1,7 +1,7 @@
 # Feature: play-table-rework
 
 - **Locator:** `odd/tasks/play-table-rework.md` · Engram topic `odd/play-table-rework/tasks`
-- **Issue:** [#443](https://github.com/iribarren/ogami/issues/443) · **Branch:** `feat/play-table-rework-2-layout` · **Status:** in progress
+- **Issue:** [#443](https://github.com/iribarren/ogami/issues/443) · **Branch:** `feat/play-table-rework-3-scene-cards` · **Status:** in progress
 - **Delivery strategy:** sequential slices to `main` ([ADR 0015](../../docs/adr/0015-sequential-slice-delivery.md)) · merge commit · at most one open PR
 - **RDD:** on (global); assess each work-unit commit against the last reviewed boundary
 - **Roadmap:** B40 in [`docs/roadmap.md`](../../docs/roadmap.md); follow-up of B38 `play-tabletop` ([odd/tasks/play-tabletop.md](play-tabletop.md), [ADR 0054](../../docs/adr/0054-play-tabletop.md))
@@ -68,8 +68,8 @@ Sequential slices to `main`; forecasts include generated files (OpenAPI spec, TS
 | ID | Slice | Task | Route | Done | Commit |
 |---|---|---|---|---|---|
 | T1 | 1 | `PlayMode` (D1) on `Campaign` with create, transfer, upgrade and reconstitute; migration and mapping; `playMode` in `CampaignView`/`CampaignResponse` and the create request; `ChangeCampaignPlayMode` command, handler and `PUT /api/campaigns/{id}/play-mode` (D2); unit, persistence, API and Behat tests; `make api`; frontend fixtures gain `playMode`; ADR 0055 (D12) and index; glossary *Play mode*; roadmap B40 line | delegated writer (Sonnet): 2+ non-trivial files | [x] | `62529b53` |
-| T2 | 2 | Table header with the "Campaign" menu (upgrade, transfer); reference band (D4); status bar (D5); three-column layout (D8) with every panel; extract what the table shares with `CampaignPage` (dice panel, `openList`, `noSceneHint`) without changing the Page | delegated writer (Sonnet) | [x] | |
-| T3 | 2 | Notebook always visible below the mat (D7), the whole notebook full screen with its close at the top | delegated writer (Sonnet) | [x] | |
+| T2 | 2 | Table header with the "Campaign" menu (upgrade, transfer); reference band (D4); status bar (D5); three-column layout (D8) with every panel; extract what the table shares with `CampaignPage` (dice panel, `openList`, `noSceneHint`) without changing the Page | delegated writer (Sonnet) | [x] | `651d72e5` |
+| T3 | 2 | Notebook always visible below the mat (D7), the whole notebook full screen with its close at the top | delegated writer (Sonnet) | [x] | `f9786d4f` |
 | T4 | 3 | Open scene inline as a bigger card on the mat (D6), replacing the scene dialog; card look of the mat and the deck (D9) | delegated writer (Sonnet) | [ ] | |
 | T5 | 3 | Phone (D10): dock with Party and Story sheets, compact status bar and reference, scene full screen; close at the top on every overlay (D11) | delegated writer (Sonnet) | [ ] | |
 | T6 | 4 | Play mode in the UI: new-campaign form choice (default Table), "Play on" in the Campaign menu of both modes through the play-mode endpoint, one URL by `playMode` (D3), `/table` redirect, cross links removed; Playwright specs pick "Page" where they test the Page; `play-tabletop.spec.ts` updated | delegated writer (Sonnet) | [ ] | |
@@ -99,13 +99,15 @@ Sequential slices to `main`; forecasts include generated files (OpenAPI spec, TS
 - 2026-11-28: T1 done (slice 1). `PlayMode` (`table`|`page`, `UnknownPlayMode` on anything else), `Campaign` create/reconstitute/transfer/upgrade keep it, `changePlayMode`, column `play_mode` (legacy rows `page`), `ChangeCampaignPlayMode`, `PUT /api/campaigns/{id}/play-mode`, optional `playMode` on create (omitted: `page`), `playMode` in `CampaignResponse`; `make api`, frontend fixtures gain `playMode: 'page'`; ADR 0055, glossary, roadmap B40. Tests were written after the code (no RED observed); GREEN: PHPUnit unit, persistence and API suites, Behat scenarios and PHPStan pass, then `make verify` passed (backend-qa, backend-test, api-check, frontend-qa, frontend-test-related).
 - 2026-11-28: T2 done (slice 2). Table header with the "Campaign" menu (upgrade and transfer dialogs take an optional external open control), reference band (open before the first session, one line of phases after, choice per campaign in `localStorage`), sticky status bar (standing, "Start session N" with the characters hint, "Continue the scene", `GuidedControls`, `SessionControls` under "More"), 20rem side columns with every panel as a `PlayPanel`; `FlowMap` and `OracleBook` retired; `CampaignDice`, `PlayPanels`, `openList`, `noSceneHint`, `playPosition` shared with the Page, whose Vitest suites pass unchanged. Tests written after the code (no RED observed); GREEN: Vitest `src/play` (new `TableReference`, `TableStatus`, `TableHeader`; `Deck`, `DiceTray`, `ScenePanel`, `TablePage`, `TableTools` updated), tsc, ESLint.
 - 2026-11-28: T3 done (slice 2). The notebook is always on the table below the mat: this scene's entries and `NoteComposer`, no dialog; "Open the whole notebook" opens the full journal full screen with its Close in a sticky header at the top (D7, D11). Tests written after the code (no RED observed); GREEN: Vitest `src/play/table` (three new notebook tests, the dialog ones updated), tsc, ESLint.
+- 2026-11-28: Slice 2 review findings fixed in slice 3 (commit 1): integration tests that the DB CHECK on `play_campaign.play_mode` refuses an insert and an update with another value (the constraint already existed, so no RED); a table test that the Threads, NPCs and Places links open their panel, folded or not; `ReferenceBand` keyed by campaign so its remembered choice is read again when the campaign changes (RED observed without the key, GREEN with it).
 
 ## Reviews
 
 | Slice | Lineage | Commits | Outcome | PR |
 |---|---|---|---|---|
 | 1 | `review-11166bc85ff03c78` | `62529b53` | approved, acknowledged. R3 suggestions, fixed in slice 2: a non-string `playMode` on create gives 400 with the `MALFORMED_CAMPAIGN` message that does not name `playMode`, and its test checks only the status, not that no campaign was created (`CampaignController.php:134-135`, `CampaignPlayModeApiTest.php:97-102`); no CHECK constraint on `play_mode` (`Campaign.Campaign.orm.xml:75-80`) | [#444](https://github.com/iribarren/ogami/pull/444) |
+| 2 | `review-20b1a77daaa40168` | `7e316b45` (slice 1 fixes), `651d72e5`, `f9786d4f` | approved, acknowledged (1,757 lines, over the stop line with the user's consent). R3 suggestions, fixed in slice 3: no test that the CHECK constraint refuses another `play_mode` (`Version20261128130000.php:19`); no table test that a Thread, NPC or Place link opens its panel (`TablePage.tsx:101`); `ReferenceBand` reads `localStorage` only in its `useState` initializer, so it goes stale when `campaignId` changes without a remount (`ReferenceBand.tsx:102`) | [#445](https://github.com/iribarren/ogami/pull/445) |
 
 ## Next step
 
-Slice 2 (`feat/play-table-rework-2-layout`): slice 1 review fixes, then T2, T3 (table header, reference band, status bar, columns, notebook). Then review, PR, merge; slice 3: T4, T5.
+Slice 3 (`feat/play-table-rework-3-scene-cards`): slice 2 review fixes, then T4, T5 (open scene as a card on the mat, card look, phone dock and sheets, close at the top). Then review, PR, merge; slice 4: T6, T7.

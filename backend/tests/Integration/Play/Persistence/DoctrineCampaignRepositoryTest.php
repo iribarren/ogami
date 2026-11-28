@@ -67,6 +67,7 @@ use App\Tests\Support\Play\CampaignRepositoryContract;
 use App\Tests\Support\Play\ReleaseViews;
 use App\Tests\Support\Play\Snapshots;
 use App\Tests\Unit\Play\Domain\Campaign\Upgrade\UpgradeFixtures;
+use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\Types\Exception\InvalidType;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -1059,6 +1060,33 @@ final class DoctrineCampaignRepositoryTest extends KernelTestCase
 
         self::assertSame(PlayMode::Page, $campaign?->playMode());
         self::assertSame('page', $connection->fetchOne('SELECT play_mode FROM play_campaign'));
+    }
+
+    #[Test]
+    public function theDatabaseRefusesAnInsertWithAPlayModeThatIsNeitherTableNorPage(): void
+    {
+        $this->expectException(DriverException::class);
+        $this->expectExceptionMessageIsOrContains('play_campaign_play_mode_check');
+
+        $this->storePlayCampaign('grid');
+    }
+
+    #[Test]
+    public function theDatabaseRefusesAnUpdateToAPlayModeThatIsNeitherTableNorPage(): void
+    {
+        $this->storePlayCampaign('table');
+        $this->expectException(DriverException::class);
+        $this->expectExceptionMessageIsOrContains('play_campaign_play_mode_check');
+
+        $this->entityManager->getConnection()->executeStatement("UPDATE play_campaign SET play_mode = 'grid'");
+    }
+
+    private function storePlayCampaign(string $playMode): void
+    {
+        $this->entityManager->getConnection()->executeStatement(
+            "INSERT INTO play_campaign (id, owner_id, name, game_system_key, release_version, game_system_name, created_at, sessions, tracker_values, play_mode) VALUES ('01890a5d-ac96-774b-bcce-b302099a8057', ?, 'Odd', 'heist', 1, 'Heist', '2026-10-06 10:00:00+00', '[]', '{}', ?)",
+            [self::OWNER, $playMode],
+        );
     }
 
     #[Test]

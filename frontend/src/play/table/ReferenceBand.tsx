@@ -97,7 +97,12 @@ function PhaseSteps({ campaign, drawn }: { campaign: Campaign; drawn: FlowDiagra
  * the header. Open before the first session and folded to one line of phases after; the player's
  * own choice is remembered per campaign. Nothing for a campaign without a Flow.
  */
-export function ReferenceBand({ campaign, content }: { campaign: Campaign; content: unknown }) {
+export function ReferenceBand(props: { campaign: Campaign; content: unknown }) {
+  // Keyed by campaign: the remembered choice is read again when the campaign changes.
+  return <Band key={props.campaign.id} {...props} />
+}
+
+function Band({ campaign, content }: { campaign: Campaign; content: unknown }) {
   const drawn = useFlowDiagram(campaign, content)
   const [choice, setChoice] = useState(() => readChoice(campaign.id))
   if (drawn === null) {

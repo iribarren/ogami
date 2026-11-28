@@ -32,6 +32,10 @@ function renderTable(campaign: Campaign, handlers: Record<string, FakeHandler> =
   })
 }
 
+afterEach(() => {
+  localStorage.clear()
+})
+
 describe('TablePage', () => {
   it('lays the campaign on the mat, with every panel in its column and a way back to the Play page', async () => {
     renderTable({ ...lostMineCampaign, trackers: heistTrackers })
@@ -105,7 +109,6 @@ describe('TablePage', () => {
       await user.click(lists.getByRole('button', { name }))
 
       expect(toggle()).toHaveAttribute('aria-expanded', 'true')
-      localStorage.clear()
     },
   )
 })

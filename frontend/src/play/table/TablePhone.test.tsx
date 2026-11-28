@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { heistTrackers } from '../campaigns/fixtures'
@@ -6,18 +6,38 @@ import type { Campaign } from '../campaigns/useCampaigns'
 import { atStep, atTheScenePick, guided, promptStep } from '../flow/fixtures'
 import { renderTableOf } from './testTable'
 
-/** jsdom has no `matchMedia`: this one says whether the screen is a phone (the table's one query). */
+/**
+ * jsdom has no `matchMedia`: this one says whether the screen is a phone (the table's one query).
+ * The returned function resizes the screen and fires the `change` listeners, as a browser does.
+ */
 function screenIs(phone: boolean) {
+  const listeners = new Set<() => void>()
+  let isPhone = phone
   Object.defineProperty(window, 'matchMedia', {
     configurable: true,
     writable: true,
     value: (query: string) => ({
-      matches: query.includes('max-width') && phone,
+      get matches() {
+        return query.includes('max-width') && isPhone
+      },
       media: query,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
+      // Only the phone query is watched here; the colour mode's own query gets no change.
+      addEventListener: (_type: string, listener: () => void) => {
+        if (query.includes('max-width')) {
+          listeners.add(listener)
+        }
+      },
+      removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
     }),
   })
+  return (next: boolean) => {
+    isPhone = next
+    act(() => {
+      listeners.forEach((listener) => {
+        listener()
+      })
+    })
+  }
 }
 
 const onRoad = (): Campaign => {
@@ -51,6 +71,10 @@ afterEach(() => {
 })
 
 describe('the dock', () => {
+  beforeEach(() => {
+    screenIs(true)
+  })
+
   it('has five buttons under the table', async () => {
     renderTableOf(onRoad())
 
@@ -110,6 +134,43 @@ describe('the dock', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
+  })
+})
+
+describe('the table when the screen changes', () => {
+  it('keeps one copy of each panel: in the dock on a phone, in the columns on a desktop', async () => {
+    const resize = screenIs(true)
+    renderTableOf(onRoad())
+
+    await screen.findByRole('navigation', { name: 'Table tools' })
+    expect(screen.queryByRole('complementary', { name: 'Your side' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('complementary', { name: 'The story and the world' })).toBeNull()
+
+    resize(false)
+
+    expect(screen.getByRole('complementary', { name: 'Your side' })).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { level: 2, name: 'Deck' })).toHaveLength(1)
+    expect(screen.queryByRole('navigation', { name: 'Table tools' })).not.toBeInTheDocument()
+  })
+
+  it('closes an open sheet when the screen grows to a desktop', async () => {
+    const user = userEvent.setup()
+    const resize = screenIs(true)
+    renderTableOf(onRoad())
+
+    await user.click(
+      within(await screen.findByRole('navigation', { name: 'Table tools' })).getByRole('button', {
+        name: 'Party',
+      }),
+    )
+    await screen.findByRole('dialog', { name: 'Party' })
+
+    resize(false)
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Table tools' })).not.toBeInTheDocument()
+    const column = within(screen.getByRole('complementary', { name: 'Your side' }))
+    expect(column.getByRole('heading', { level: 2, name: 'Characters' })).toBeInTheDocument()
   })
 })
 

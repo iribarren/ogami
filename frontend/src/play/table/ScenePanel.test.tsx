@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { atStep, guided, inOpenPlay, promptStep } from '../flow/fixtures'
@@ -75,6 +75,53 @@ describe('the open scene', () => {
     await waitFor(() => {
       expect(screen.queryByRole('region', { name: 'Scene: Into the dark' })).not.toBeInTheDocument()
     })
+  })
+
+  it('keeps the scene open when Escape is pressed while typing in the notebook', async () => {
+    const user = userEvent.setup()
+    renderTableOf(guided(atStep(promptStep)))
+    await openScene(user)
+
+    const note = screen.getByRole('textbox', { name: 'New note' })
+    await user.click(note)
+    await user.keyboard('{Escape}')
+
+    expect(screen.getByRole('region', { name: 'Scene: Into the dark' })).toBeInTheDocument()
+    expect(note).toHaveFocus()
+  })
+
+  it('closes on Escape from the page while an unrelated overlay is closed or absent', async () => {
+    const user = userEvent.setup()
+    renderTableOf(guided(atStep(promptStep)))
+    await openScene(user)
+
+    // An overlay sits in the DOM but the key does not go down inside it.
+    const stray = document.createElement('div')
+    stray.setAttribute('role', 'dialog')
+    document.body.append(stray)
+    try {
+      await user.click(document.body)
+      await user.keyboard('{Escape}')
+      await waitFor(() => {
+        expect(
+          screen.queryByRole('region', { name: 'Scene: Into the dark' }),
+        ).not.toBeInTheDocument()
+      })
+    } finally {
+      stray.remove()
+    }
+  })
+
+  it('leaves Escape to an open dialog that holds the key', async () => {
+    const user = userEvent.setup()
+    renderTableOf(guided(atStep(promptStep)))
+    await openScene(user)
+
+    await user.click(screen.getByRole('button', { name: 'Open the whole notebook' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Notebook' })
+    fireEvent.keyDown(within(dialog).getByRole('button', { name: 'Close' }), { key: 'Escape' })
+
+    expect(screen.getByRole('region', { name: 'Scene: Into the dark' })).toBeInTheDocument()
   })
 
   it('stays open while a command refreshes the campaign', async () => {

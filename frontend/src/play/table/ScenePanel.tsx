@@ -12,17 +12,29 @@ import { useIsPhone } from './useIsPhone'
 /** What an overlay or menu leaves in the page while it is open: Escape belongs to it, not to the scene. */
 const overlaySelector = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]'
 
+/** Where Escape belongs to the field being typed in, not to the scene. */
+const editableSelector = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
+
 /**
- * Closes the scene on Escape, unless a dialog or a menu opened from inside it is up: Radix closes
- * that one first. The listener is registered in the capture phase, before any overlay's own, so it
- * still sees that overlay when the key goes down.
+ * Closes the scene on Escape, unless the key goes down in an editable field (the notebook) or
+ * inside a dialog or a menu: Radix closes that one first. An overlay merely present elsewhere in
+ * the page does not hold the key. The listener is registered in the capture phase, before any
+ * overlay's own, so it still sees the overlay the key goes down in.
  */
 function useEscapeToClose(onClose: () => void) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && document.querySelector(overlaySelector) === null) {
-        onClose()
+      if (event.key !== 'Escape') {
+        return
       }
+      const { target } = event
+      if (
+        target instanceof Element &&
+        (target.closest(editableSelector) !== null || target.closest(overlaySelector) !== null)
+      ) {
+        return
+      }
+      onClose()
     }
     document.addEventListener('keydown', onKeyDown, true)
     return () => {

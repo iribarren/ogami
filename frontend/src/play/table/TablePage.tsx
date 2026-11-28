@@ -31,6 +31,7 @@ import { StatusBar } from './StatusBar'
 import { TableHeader } from './TableHeader'
 import { TableDock } from './TableDock'
 import { TableLayout } from './TableLayout'
+import { useIsPhone } from './useIsPhone'
 import { useReturnFocus } from './useReturnFocus'
 
 /**
@@ -104,7 +105,9 @@ function Table({ campaign, release }: { campaign: Campaign; release: CampaignRel
   }, [])
   useReturnFocus(sceneOpen, opener)
 
-  // The same panels sit in the columns of a wide table and in the dock's sheets on a phone.
+  // Each panel is rendered once: in the columns of a wide table, or in the dock's sheets on a
+  // phone. A second copy would keep its own state and could drift from the first.
+  const phone = useIsPhone()
   const panels = {
     deck: (
       <PlayPanel id="deck" title="Deck" icon={<Layers />}>
@@ -156,44 +159,50 @@ function Table({ campaign, release }: { campaign: Campaign; release: CampaignRel
           }
           notebook={<Notebook campaign={campaign} />}
           left={
-            <>
-              {panels.deck}
-              {panels.characters}
-              {panels.trackers}
-            </>
-          }
-          right={
-            <>
-              {panels.dice}
-              {panels.oracles}
-              {panels.threads}
-              {panels.npcs}
-              {panels.places}
-              {panels.facts}
-            </>
-          }
-        />
-        <TableDock
-          sheets={{
-            deck: panels.deck,
-            party: (
+            phone ? null : (
               <>
+                {panels.deck}
                 {panels.characters}
                 {panels.trackers}
               </>
-            ),
-            dice: panels.dice,
-            oracles: panels.oracles,
-            story: (
+            )
+          }
+          right={
+            phone ? null : (
               <>
+                {panels.dice}
+                {panels.oracles}
                 {panels.threads}
                 {panels.npcs}
                 {panels.places}
                 {panels.facts}
               </>
-            ),
-          }}
+            )
+          }
         />
+        {phone && (
+          <TableDock
+            sheets={{
+              deck: panels.deck,
+              party: (
+                <>
+                  {panels.characters}
+                  {panels.trackers}
+                </>
+              ),
+              dice: panels.dice,
+              oracles: panels.oracles,
+              story: (
+                <>
+                  {panels.threads}
+                  {panels.npcs}
+                  {panels.places}
+                  {panels.facts}
+                </>
+              ),
+            }}
+          />
+        )}
       </CloseSheetsAtTop>
     </OpenListProvider>
   )

@@ -134,7 +134,7 @@ export function Mat({
     >
       {empty && (
         <p className="m-auto text-center text-sm text-muted-foreground">
-          No scene has been played yet. Start one on the Play page, and it lies here.
+          No scene has been played yet. Start one from the bar above, and it lies here.
         </p>
       )}
       {mat.row.length > 0 && (

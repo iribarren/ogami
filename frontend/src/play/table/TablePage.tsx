@@ -35,8 +35,8 @@ import { useIsPhone } from './useIsPhone'
 import { useReturnFocus } from './useReturnFocus'
 
 /**
- * `/play/campaigns/$campaignId/table`: the campaign as a table (ADR 0054). It reads the same
- * campaign query as the Play page, so both show the same FlowRun. An unknown campaign, or someone
+ * The campaign as a table (ADR 0054), shown on `/play/campaigns/$campaignId` when its play mode is
+ * `table`. It reads the same campaign query as the Page, so both show the same FlowRun. An unknown campaign, or someone
  * else's, is not found.
  */
 export function TablePage({ campaignId }: { campaignId: string }) {
@@ -46,11 +46,10 @@ export function TablePage({ campaignId }: { campaignId: string }) {
   return (
     <div className="space-y-4">
       <Link
-        to="/play/campaigns/$campaignId"
-        params={{ campaignId }}
+        to="/play"
         className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
       >
-        <span aria-hidden="true">← </span>Back to the Play page
+        <span aria-hidden="true">← </span>Back to your campaigns
       </Link>
       <TableState campaign={campaign} release={release} />
     </div>

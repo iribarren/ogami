@@ -3,7 +3,6 @@ import { Feather } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 
 import { cn } from '@/shared/lib/utils'
-import { Button } from '@/shared/ui/button'
 import { useCampaignTheme } from '@/shared/theme/useCampaignTheme'
 import { IconTile } from '@/shared/ui/icon-tile'
 import { OrnamentDivider } from '@/shared/ui/ornament-divider'
@@ -23,7 +22,7 @@ import { NoteComposer } from '../journal/NoteComposer'
 import { useJournal } from '../journal/useJournal'
 import { OpenListProvider } from '../lists/ListLinks'
 import { CampaignDice } from './CampaignDice'
-import { CampaignTransferAction } from './CampaignTransferDialog'
+import { CampaignMenu } from './CampaignMenu'
 import { CreditsNotice } from './CreditsNotice'
 import { noSceneHint } from './noSceneHint'
 import { openList } from './openPlayPanel'
@@ -37,7 +36,6 @@ import {
   ThreadsPlayPanel,
   TrackersPlayPanel,
 } from './PlayPanels'
-import { ReleaseUpgradeAction } from './ReleaseUpgradeDialog'
 import { releaseLabel } from './releaseLabel'
 import { SessionControls } from './SessionControls'
 import { CampaignError, useCampaign, type Campaign } from './useCampaigns'
@@ -118,13 +116,7 @@ function CampaignPlay({ campaign }: { campaign: Campaign }) {
           <p className="text-muted-foreground">
             {releaseLabel(campaign.pinnedRelease.gameSystemName, campaign.pinnedRelease.version)}
           </p>
-          <ReleaseUpgradeAction campaign={campaign} />
-          <CampaignTransferAction campaign={campaign} />
-          <Button asChild variant="outline" size="sm">
-            <Link to="/play/campaigns/$campaignId/table" params={{ campaignId: campaign.id }}>
-              Table
-            </Link>
-          </Button>
+          <CampaignMenu campaign={campaign} />
         </div>
         <CreditsNotice credits={campaign.pinnedRelease.credits} />
       </header>

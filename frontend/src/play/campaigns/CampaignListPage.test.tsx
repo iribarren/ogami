@@ -125,7 +125,9 @@ describe('the Play campaign list', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'The haunted keep' }),
     ).toBeInTheDocument()
-    expect(sent).toEqual([{ name: '  The haunted keep ', gameSystemKey: 'mythic-style' }])
+    expect(sent).toEqual([
+      { name: '  The haunted keep ', gameSystemKey: 'mythic-style', playMode: 'table' },
+    ])
     expect(router.state.location.pathname).toBe(`/play/campaigns/${created.id}`)
     // The list is refetched, so going back shows the new campaign.
     await waitFor(() => {
@@ -284,7 +286,9 @@ describe('the Play campaign list', () => {
       await user.click(within(form).getByRole('button', { name: 'Create campaign' }))
 
       await screen.findByRole('heading', { level: 1, name: 'The vault' })
-      expect(posted).toEqual([{ name: 'The vault', gameSystemKey: 'heist', flowKey: 'full' }])
+      expect(posted).toEqual([
+        { name: 'The vault', gameSystemKey: 'heist', flowKey: 'full', playMode: 'table' },
+      ])
     })
 
     it('plays freely with a null Flow key when asked to', async () => {
@@ -297,7 +301,29 @@ describe('the Play campaign list', () => {
       await user.click(within(form).getByRole('button', { name: 'Create campaign' }))
 
       await screen.findByRole('heading', { level: 1, name: 'The vault' })
-      expect(posted).toEqual([{ name: 'The vault', gameSystemKey: 'heist', flowKey: null }])
+      expect(posted).toEqual([
+        { name: 'The vault', gameSystemKey: 'heist', flowKey: null, playMode: 'table' },
+      ])
+    })
+
+    it('plays on the Table by default, and sends the Page when it is picked', async () => {
+      const posted: unknown[] = []
+      const user = userEvent.setup()
+      const form = await openForm(posted)
+
+      const group = within(within(form).getByRole('radiogroup', { name: 'Play on' }))
+      expect(group.getByRole('radio', { name: /^Table/ })).toBeChecked()
+      expect(group.getByRole('radio', { name: /^Page/ })).not.toBeChecked()
+
+      await user.click(group.getByRole('radio', { name: /^Page/ }))
+      expect(group.getByRole('radio', { name: /^Page/ })).toBeChecked()
+      await user.type(within(form).getByLabelText('Campaign name'), 'The vault')
+      await user.click(within(form).getByRole('button', { name: 'Create campaign' }))
+
+      await screen.findByRole('heading', { level: 1, name: 'The vault' })
+      expect(posted).toEqual([
+        { name: 'The vault', gameSystemKey: 'heist', flowKey: 'full', playMode: 'page' },
+      ])
     })
 
     it('resets the choice when the GameSystem changes, and has no Flow select without Flows', async () => {

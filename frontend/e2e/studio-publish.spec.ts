@@ -56,6 +56,7 @@ test('a game manager publishes a GameSystem in Studio and a solo player starts a
   const campaign = `Campaign on ${key}`
   await form.getByLabel('Campaign name').fill(campaign)
   await form.getByLabel('Game system').selectOption(key)
+  await form.getByRole('radio', { name: /^Page/ }).check()
   await form.getByRole('button', { name: 'Create campaign' }).click()
 
   await expect(page).toHaveURL(/\/play\/campaigns\/[0-9a-f-]{36}$/)

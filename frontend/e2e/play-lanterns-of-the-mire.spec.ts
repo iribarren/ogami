@@ -22,6 +22,7 @@ test('a solo player starts Lanterns of the Mire, creates their investigator and 
   await expect(
     about.getByRole('link', { name: 'Year Zero Engine Free Tabletop License 1.1' }),
   ).toHaveAttribute('href', /Year-Zero-Engine-License-Agreement/)
+  await form.getByRole('radio', { name: /^Page/ }).check()
   await form.getByRole('button', { name: 'Create campaign' }).click()
   await expect(page).toHaveURL(/\/play\/campaigns\/[0-9a-f-]{36}$/)
 

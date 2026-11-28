@@ -16,6 +16,7 @@ test('a solo player starts Hearts & Rapiers, creates their hero and rolls a move
   await form.getByLabel('Game system').selectOption('hearts-and-rapiers')
   await expect(form.getByLabel('Flow')).toHaveValue('one-shot')
   await expect(form.getByRole('region', { name: 'About this game' })).toContainText('CC BY SA 4.0')
+  await form.getByRole('radio', { name: /^Page/ }).check()
   await form.getByRole('button', { name: 'Create campaign' }).click()
   await expect(page).toHaveURL(/\/play\/campaigns\/[0-9a-f-]{36}$/)
 

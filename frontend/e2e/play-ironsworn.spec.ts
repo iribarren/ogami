@@ -52,6 +52,7 @@ test('a solo player sets out in the Ironlands, swears two vows and rolls a move 
     'href',
     'https://creativecommons.org/licenses/by/4.0/',
   )
+  await form.getByRole('radio', { name: /^Page/ }).check()
   await form.getByRole('button', { name: 'Create campaign' }).click()
   await expect(page).toHaveURL(/\/play\/campaigns\/[0-9a-f-]{36}$/)
 

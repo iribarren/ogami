@@ -16,7 +16,7 @@ const release = {
 }
 
 /**
- * The table of `campaign`. `commands` answer FlowRun requests by their path under the campaign;
+ * The table of `campaign` (its play mode set to `table`, as the campaign's one URL needs). `commands` answer FlowRun requests by their path under the campaign;
  * `sent` collects each request body (undefined without one); `journal` is what the journal holds, or the handler that answers it.
  */
 export function renderTableOf(
@@ -27,10 +27,11 @@ export function renderTableOf(
   others: Record<string, FakeHandler> = {},
 ) {
   const path = `/api/campaigns/${campaign.id}`
+  const tabled: Campaign = { ...campaign, playMode: 'table' }
   const sent: Record<string, unknown> = {}
   const handlers: Record<string, FakeHandler> = {
     'GET /api/auth/me': signedInAs('SOLO_PLAYER'),
-    [`GET ${path}`]: () => Response.json(campaign),
+    [`GET ${path}`]: () => Response.json(tabled),
     [`GET ${path}/release`]: () => Response.json(release),
     [`GET ${path}/journal`]: typeof journal === 'function' ? journal : () => Response.json(journal),
     ...others,
@@ -42,5 +43,5 @@ export function renderTableOf(
       return handler(request)
     }
   }
-  return { ...renderAppAt(`${path.replace('/api', '/play')}/table`, handlers), sent }
+  return { ...renderAppAt(path.replace('/api', '/play'), handlers), sent }
 }

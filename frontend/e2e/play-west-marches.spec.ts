@@ -32,6 +32,7 @@ test('a solo player founds the town and a roster, opens the next session with a 
     'href',
     'https://creativecommons.org/licenses/by/4.0/legalcode',
   )
+  await form.getByRole('radio', { name: /^Page/ }).check()
   await form.getByRole('button', { name: 'Create campaign' }).click()
   await expect(page).toHaveURL(/\/play\/campaigns\/[0-9a-f-]{36}$/)
 

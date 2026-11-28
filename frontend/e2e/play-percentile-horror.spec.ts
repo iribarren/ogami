@@ -17,6 +17,7 @@ test('a solo player creates their investigator, chooses them at the first step a
   await form.getByLabel('Game system').selectOption('percentile-horror')
   await expect(form.getByLabel('Flow')).toHaveValue('kingsport-mystery')
   await expect(form.getByRole('region', { name: 'About this game' })).toContainText('ORC License')
+  await form.getByRole('radio', { name: /^Page/ }).check()
   await form.getByRole('button', { name: 'Create campaign' }).click()
   await expect(page).toHaveURL(/\/play\/campaigns\/[0-9a-f-]{36}$/)
 

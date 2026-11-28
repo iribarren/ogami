@@ -12,6 +12,7 @@ import {
   PLAY_FREELY,
   useCreateCampaign,
   type GameSystemSummary,
+  type PlayMode,
 } from './useCampaigns'
 
 /** The release's default Flow, else playing freely. */
@@ -19,17 +20,25 @@ function defaultFlowKey(gameSystem: GameSystemSummary | undefined) {
   return gameSystem?.flows.find((flow) => flow.default)?.key ?? PLAY_FREELY
 }
 
+const playModes: { mode: PlayMode; label: string; hint: string }[] = [
+  { mode: 'table', label: 'Table', hint: 'Cards, dice and the notebook laid out on one table.' },
+  { mode: 'page', label: 'Page', hint: 'A page with the journal and a sidebar of tools.' },
+]
+
 /**
  * Names a new campaign and picks the GameSystem it is pinned to (its latest release) and, when
  * the release has Flows, the Flow to play along (its default one, or playing freely). It shows the credits of the chosen
- * release and the introduction of the chosen Flow, and the description of the chosen GameSystem.
+ * release and the introduction of the chosen Flow, and the description of the chosen GameSystem. It also asks how to play it, on the Table (the default)
+ * or on the Page; the campaign opens in that mode and the Campaign menu changes it later.
  * Creating it opens the campaign; a refusal shows the API's message.
  */
 export function NewCampaignForm({ gameSystems }: { gameSystems: GameSystemSummary[] }) {
   const [name, setName] = useState('')
   const [gameSystemKey, setGameSystemKey] = useState(gameSystems[0]?.gameSystemKey ?? '')
   const [flowKey, setFlowKey] = useState(defaultFlowKey(gameSystems[0]))
+  const [playMode, setPlayMode] = useState<PlayMode>('table')
   const create = useCreateCampaign()
+  const playModeName = useId()
   const nameId = useId()
   const gameSystemId = useId()
   const flowId = useId()
@@ -45,8 +54,8 @@ export function NewCampaignForm({ gameSystems }: { gameSystems: GameSystemSummar
     // A release without Flows has nothing to choose: the request says nothing about a Flow.
     create.mutate(
       flows.length === 0
-        ? { name, gameSystemKey }
-        : { name, gameSystemKey, flowKey: chosenFlow?.key ?? null },
+        ? { name, gameSystemKey, playMode }
+        : { name, gameSystemKey, flowKey: chosenFlow?.key ?? null, playMode },
     )
   }
 
@@ -114,6 +123,26 @@ export function NewCampaignForm({ gameSystems }: { gameSystems: GameSystemSummar
           )}
         </div>
       )}
+      <div role="radiogroup" aria-label="Play on" className="space-y-1">
+        <p className="type-label">Play on</p>
+        {playModes.map(({ mode, label, hint }) => (
+          <label key={mode} className="flex items-start gap-2">
+            <input
+              type="radio"
+              name={playModeName}
+              className="mt-1"
+              checked={playMode === mode}
+              onChange={() => {
+                setPlayMode(mode)
+              }}
+            />
+            <span>
+              {label}
+              <span className="block text-sm text-muted-foreground">{hint}</span>
+            </span>
+          </label>
+        ))}
+      </div>
       {create.error && (
         <p role="alert" className="text-sm text-destructive">
           {create.error.message}

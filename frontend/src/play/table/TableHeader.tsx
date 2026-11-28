@@ -1,71 +1,9 @@
-import { ChevronDown } from 'lucide-react'
-import { useState } from 'react'
-
-import { Button } from '@/shared/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
 import { TitleMark } from '@/shared/ui/title-mark'
 
-import { CampaignTransferAction } from '../campaigns/CampaignTransferDialog'
+import { CampaignMenu } from '../campaigns/CampaignMenu'
 import { CreditsNotice } from '../campaigns/CreditsNotice'
-import { ReleaseUpgradeAction } from '../campaigns/ReleaseUpgradeDialog'
 import { releaseLabel } from '../campaigns/releaseLabel'
-import { useLatestReleaseVersion } from '../campaigns/useReleaseUpgrade'
 import type { Campaign } from '../campaigns/useCampaigns'
-
-type CampaignDialog = 'upgrade' | 'transfer'
-
-/**
- * The "Campaign" menu: the actions on the whole campaign. The dialogs they open live beside the
- * menu, not in it, so closing the menu does not close them.
- */
-function CampaignMenu({ campaign }: { campaign: Campaign }) {
-  const [dialog, setDialog] = useState<CampaignDialog | null>(null)
-  const latestVersion = useLatestReleaseVersion(campaign)
-  const control = (name: CampaignDialog) => ({
-    open: dialog === name,
-    onOpenChange: (open: boolean) => {
-      setDialog(open ? name : null)
-    },
-  })
-
-  return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button type="button" variant="outline" size="sm">
-            Campaign
-            <ChevronDown aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent>
-          {latestVersion !== null && (
-            <DropdownMenuItem
-              onSelect={() => {
-                setDialog('upgrade')
-              }}
-            >
-              Upgrade to v{latestVersion}
-            </DropdownMenuItem>
-          )}
-          <DropdownMenuItem
-            onSelect={() => {
-              setDialog('transfer')
-            }}
-          >
-            Continue in a new campaign
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <ReleaseUpgradeAction campaign={campaign} control={control('upgrade')} />
-      <CampaignTransferAction campaign={campaign} control={control('transfer')} />
-    </>
-  )
-}
 
 /** The table's header: the campaign, its release and the Campaign menu. */
 export function TableHeader({ campaign }: { campaign: Campaign }) {

@@ -127,7 +127,7 @@ describe('the open scene', () => {
   it('stays open while a command refreshes the campaign', async () => {
     const user = userEvent.setup()
     renderTableOf(guided(atStep(promptStep)), {
-      'flow-run/skip': () => Response.json(guided(inOpenPlay)),
+      'flow-run/skip': () => Response.json({ ...guided(inOpenPlay), playMode: 'table' }),
     })
 
     const { scene } = await openScene(user)
@@ -174,7 +174,7 @@ describe('the open scene', () => {
     renderTableOf(noScene, {
       sessions: () => {
         started = true
-        return Response.json(guided(atStep(promptStep)))
+        return Response.json({ ...guided(atStep(promptStep)), playMode: 'table' })
       },
     })
     // The campaign answers the first read with no scene, the next ones with the started scene.

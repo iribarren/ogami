@@ -91,13 +91,11 @@ describe('the Play screen', () => {
     )
   })
 
-  it('links to the table of the same campaign from the header', async () => {
+  it('has no link to the table in the header, only the Campaign menu', async () => {
     renderPlayScreen(lostMineCampaign)
 
-    expect(await screen.findByRole('link', { name: 'Table' })).toHaveAttribute(
-      'href',
-      `/play/campaigns/${lostMineCampaign.id}/table`,
-    )
+    expect(await screen.findByRole('button', { name: 'Campaign' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Table' })).not.toBeInTheDocument()
   })
 
   it('shows the credits of the pinned release in an About this game area', async () => {

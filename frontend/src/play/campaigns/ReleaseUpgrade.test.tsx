@@ -42,8 +42,20 @@ function renderPlayScreen(
   })
 }
 
+/** The "Upgrade to vN" item of the Campaign menu, or null when the menu offers none. */
+async function upgradeItem(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole('button', { name: 'Campaign' }))
+  const menu = within(await screen.findByRole('menu'))
+  const item = menu.queryByRole('menuitem', { name: /^Upgrade to/ })
+  if (item === null) {
+    await user.keyboard('{Escape}')
+  }
+  return item
+}
+
 async function openDialog(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(await screen.findByRole('button', { name: 'Upgrade to v3' }))
+  await user.click(await screen.findByRole('button', { name: 'Campaign' }))
+  await user.click(await screen.findByRole('menuitem', { name: 'Upgrade to v3' }))
   return screen.findByRole('dialog')
 }
 
@@ -55,7 +67,7 @@ describe('the release upgrade', () => {
     await waitFor(() => {
       expect(fakeApi.requests).toContain('GET /api/play/game-systems')
     })
-    expect(screen.queryByRole('button', { name: /^Upgrade to/ })).not.toBeInTheDocument()
+    expect(await upgradeItem(userEvent.setup())).toBeNull()
   })
 
   it('offers no upgrade for another GameSystem, only for the campaign’s own', async () => {
@@ -65,7 +77,7 @@ describe('the release upgrade', () => {
     await waitFor(() => {
       expect(fakeApi.requests).toContain('GET /api/play/game-systems')
     })
-    expect(screen.queryByRole('button', { name: /^Upgrade to/ })).not.toBeInTheDocument()
+    expect(await upgradeItem(userEvent.setup())).toBeNull()
   })
 
   it('offers no upgrade when the GameSystems cannot be loaded', async () => {
@@ -77,7 +89,7 @@ describe('the release upgrade', () => {
     await waitFor(() => {
       expect(fakeApi.requests).toContain('GET /api/play/game-systems')
     })
-    expect(screen.queryByRole('button', { name: /^Upgrade to/ })).not.toBeInTheDocument()
+    expect(await upgradeItem(userEvent.setup())).toBeNull()
   })
 
   it('lists every section of the plan, old to new, and what stays', async () => {
@@ -163,7 +175,7 @@ describe('the release upgrade', () => {
     })
     expect(sent).toEqual([{ toVersion: 3, fingerprint: 'a'.repeat(64) }])
     expect(await screen.findByText('Free journal v3')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /^Upgrade to/ })).not.toBeInTheDocument()
+    expect(await upgradeItem(userEvent.setup())).toBeNull()
   })
 
   it('closes without changing anything on Cancel', async () => {

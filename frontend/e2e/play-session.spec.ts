@@ -11,6 +11,7 @@ test('a solo player plays a free-journal session end to end', async ({ page }) =
   const form = page.getByRole('form', { name: 'New campaign' })
   await form.getByLabel('Campaign name').fill(`Free play ${String(Date.now())}`)
   await form.getByLabel('Game system').selectOption('free-journal')
+  await form.getByRole('radio', { name: /^Page/ }).check()
   await form.getByRole('button', { name: 'Create campaign' }).click()
   await expect(page).toHaveURL(/\/play\/campaigns\/[0-9a-f-]{36}$/)
 

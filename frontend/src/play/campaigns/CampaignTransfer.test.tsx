@@ -72,7 +72,8 @@ function renderPlayScreen(
 }
 
 async function openDialog(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(await screen.findByRole('button', { name: 'Continue in a new campaign' }))
+  await user.click(await screen.findByRole('button', { name: 'Campaign' }))
+  await user.click(await screen.findByRole('menuitem', { name: 'Continue in a new campaign' }))
   return screen.findByRole('dialog')
 }
 

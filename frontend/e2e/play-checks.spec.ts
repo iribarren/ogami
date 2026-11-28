@@ -13,6 +13,7 @@ test('a solo player rolls a check from the sheet and finds it in the journal', a
   const form = page.getByRole('form', { name: 'New campaign' })
   await form.getByLabel('Campaign name').fill(`Checks ${String(Date.now())}`)
   await form.getByLabel('Game system').selectOption('night-job')
+  await form.getByRole('radio', { name: /^Page/ }).check()
   await form.getByRole('button', { name: 'Create campaign' }).click()
   await expect(page).toHaveURL(/\/play\/campaigns\/[0-9a-f-]{36}$/)
 

@@ -14,6 +14,7 @@ test('a solo player buys gear at a shop, sees the money go down, the gear in the
   const form = page.getByRole('form', { name: 'New campaign' })
   await form.getByLabel('Campaign name').fill(`Corner shop ${String(Date.now())}`)
   await form.getByLabel('Game system').selectOption('e2e-corner-shop')
+  await form.getByRole('radio', { name: /^Page/ }).check()
   await form.getByRole('button', { name: 'Create campaign' }).click()
   await expect(page).toHaveURL(/\/play\/campaigns\/[0-9a-f-]{36}$/)
 

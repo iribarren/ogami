@@ -24,16 +24,20 @@ const release = {
 
 function renderTable(campaign: Campaign, handlers: Record<string, FakeHandler> = {}) {
   const path = `/api/campaigns/${campaign.id}`
-  return renderAppAt(`/play/campaigns/${campaign.id}/table`, {
+  return renderAppAt(`/play/campaigns/${campaign.id}`, {
     'GET /api/auth/me': signedInAs('SOLO_PLAYER'),
-    [`GET ${path}`]: json(campaign),
+    [`GET ${path}`]: json({ ...campaign, playMode: 'table' }),
     [`GET ${path}/release`]: json(release),
     ...handlers,
   })
 }
 
+afterEach(() => {
+  localStorage.clear()
+})
+
 describe('TablePage', () => {
-  it('lays the campaign on the mat, with every panel in its column and a way back to the Play page', async () => {
+  it('lays the campaign on the mat, with every panel in its column and a way back to the campaigns', async () => {
     renderTable({ ...lostMineCampaign, trackers: heistTrackers })
 
     expect(await screen.findByRole('heading', { name: 'The lost mine' })).toBeInTheDocument()
@@ -56,10 +60,11 @@ describe('TablePage', () => {
       'Facts',
     ])
     expect(screen.getByRole('button', { name: 'Open the whole notebook' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Back to the Play page/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Back to your campaigns/ })).toHaveAttribute(
       'href',
-      `/play/campaigns/${lostMineCampaign.id}`,
+      '/play',
     )
+    expect(screen.queryByRole('link', { name: /Back to the Play page/ })).not.toBeInTheDocument()
   })
 
   it('shows a campaign between scenes with its earlier sessions as piles', async () => {
@@ -105,7 +110,6 @@ describe('TablePage', () => {
       await user.click(lists.getByRole('button', { name }))
 
       expect(toggle()).toHaveAttribute('aria-expanded', 'true')
-      localStorage.clear()
     },
   )
 })

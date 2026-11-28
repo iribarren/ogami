@@ -14,6 +14,7 @@ export type CharacterCreationErrorCode = components['schemas']['CharacterCreatio
 /** Which sheet rule a FlowRun answer broke: a spend over the currency or a purchase over an inventory (ADR 0045). */
 export type FlowRunErrorCode = components['schemas']['FlowRunErrorCode']
 type CreateCampaignRequest = components['schemas']['CreateCampaignRequest']
+export type PlayMode = Campaign['playMode']
 export type TransferCampaignRequest = components['schemas']['TransferCampaignRequest']
 type StartSceneRequest = components['schemas']['StartSceneRequest']
 
@@ -140,6 +141,32 @@ export function useCreateCampaign() {
       queryClient.setQueryData(campaignKey(campaign.id), campaign)
       void queryClient.invalidateQueries({ queryKey: campaignsKey, exact: true })
       await navigate({ to: '/play/campaigns/$campaignId', params: { campaignId: campaign.id } })
+    },
+  })
+}
+
+/**
+ * `PUT /api/campaigns/{campaignId}/play-mode`: changes how the campaign is played, Table or Page.
+ * The answer is the whole campaign and replaces the cached one only once the server has confirmed
+ * it, so the campaign's URL shows the new mode then and not before; a refusal leaves the old one.
+ */
+export function useChangePlayMode(campaignId: string) {
+  const api = useApiClient()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (playMode: PlayMode): Promise<Campaign> => {
+      const { data, error, response } = await api.PUT('/api/campaigns/{campaignId}/play-mode', {
+        params: { path: { campaignId } },
+        body: { playMode },
+      })
+      if (data !== undefined) {
+        return data
+      }
+      throw campaignError(response, error, explainedRefusals, 'Changing the play mode')
+    },
+    onSuccess: (campaign) => {
+      queryClient.setQueryData(campaignKey(campaignId), campaign)
     },
   })
 }

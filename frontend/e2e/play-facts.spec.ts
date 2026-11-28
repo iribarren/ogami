@@ -12,6 +12,7 @@ test('a solo player keeps free facts, edits one and links it to an NPC', async (
   const form = page.getByRole('form', { name: 'New campaign' })
   await form.getByLabel('Campaign name').fill(`Facts ${String(Date.now())}`)
   await form.getByLabel('Game system').selectOption('free-journal')
+  await form.getByRole('radio', { name: /^Page/ }).check()
   await form.getByRole('button', { name: 'Create campaign' }).click()
   await expect(page).toHaveURL(/\/play\/campaigns\/[0-9a-f-]{36}$/)
 

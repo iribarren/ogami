@@ -22,6 +22,7 @@ test('a solo player sees the disclaimer and the introduction, creates their Char
     about.getByRole('link', { name: 'R. Talsorian Games Homebrew Content Policy' }),
   ).toHaveAttribute('href', 'https://rtalsoriangames.com/homebrew-content-policy/')
   await expect(form).toContainText('Solo play means you are the whole table')
+  await form.getByRole('radio', { name: /^Page/ }).check()
   await form.getByRole('button', { name: 'Create campaign' }).click()
   await expect(page).toHaveURL(/\/play\/campaigns\/[0-9a-f-]{36}$/)
 

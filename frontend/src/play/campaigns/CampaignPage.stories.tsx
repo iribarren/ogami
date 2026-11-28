@@ -129,7 +129,10 @@ export const UpgradeWithChanges: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(await canvas.findByRole('button', { name: 'Upgrade to v3' }))
+    await userEvent.click(await canvas.findByRole('button', { name: 'Campaign' }))
+    await userEvent.click(
+      await within(document.body).findByRole('menuitem', { name: 'Upgrade to v3' }),
+    )
     const dialog = within(await within(document.body).findByRole('dialog'))
     await expect(await dialog.findByRole('region', { name: 'Characters' })).toBeInTheDocument()
     await expect(dialog.getByRole('button', { name: 'Confirm upgrade' })).toBeEnabled()
@@ -147,7 +150,10 @@ export const UpgradeUpToDate: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(await canvas.findByRole('button', { name: 'Upgrade to v3' }))
+    await userEvent.click(await canvas.findByRole('button', { name: 'Campaign' }))
+    await userEvent.click(
+      await within(document.body).findByRole('menuitem', { name: 'Upgrade to v3' }),
+    )
     const dialog = within(await within(document.body).findByRole('dialog'))
     await expect(
       await dialog.findByText('This campaign already plays the latest release.'),

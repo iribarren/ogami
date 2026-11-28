@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
  * The table's layout (D8): the reference band on top, then three columns from `lg` up, 20rem on
  * each side and the centre taking the rest. The left column is the player's side, the right the
  * dice, the oracles and the world; the centre holds the status bar, the mat and the notebook.
- * Below `lg` (D10) the side columns are gone, their panels are in the dock's sheets (`TableDock`),
+ * Below `lg` (D10) the side columns are gone (`null`), their panels are in the dock's sheets (`TableDock`),
  * and the room under the notebook is the dock's.
  */
 export function TableLayout({
@@ -19,6 +19,7 @@ export function TableLayout({
   status: ReactNode
   mat: ReactNode
   notebook: ReactNode
+  /** `null` on a phone: the panels are in the dock's sheets, not in a column. */
   left: ReactNode
   right: ReactNode
 }) {
@@ -31,18 +32,22 @@ export function TableLayout({
           {mat}
           {notebook}
         </div>
-        <aside
-          aria-label="Your side"
-          className="min-w-0 space-y-3 max-lg:hidden lg:col-start-1 lg:row-start-1"
-        >
-          {left}
-        </aside>
-        <aside
-          aria-label="The story and the world"
-          className="min-w-0 space-y-3 max-lg:hidden lg:col-start-3 lg:row-start-1"
-        >
-          {right}
-        </aside>
+        {left !== null && (
+          <aside
+            aria-label="Your side"
+            className="min-w-0 space-y-3 max-lg:hidden lg:col-start-1 lg:row-start-1"
+          >
+            {left}
+          </aside>
+        )}
+        {right !== null && (
+          <aside
+            aria-label="The story and the world"
+            className="min-w-0 space-y-3 max-lg:hidden lg:col-start-3 lg:row-start-1"
+          >
+            {right}
+          </aside>
+        )}
       </div>
     </div>
   )

@@ -16,6 +16,7 @@ test('a solo player starts the campaign flow, plays street zero, then buys somet
   await form.getByLabel('Game system').selectOption('night-job')
   await expect(form.getByLabel('Flow')).toHaveValue('heist')
   await form.getByLabel('Flow').selectOption('campaign')
+  await form.getByRole('radio', { name: /^Page/ }).check()
   await form.getByRole('button', { name: 'Create campaign' }).click()
   await expect(page).toHaveURL(/\/play\/campaigns\/[0-9a-f-]{36}$/)
 

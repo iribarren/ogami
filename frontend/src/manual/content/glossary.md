@@ -55,18 +55,19 @@ Each term below keeps the meaning given here all through the book.
 
 These terms only matter inside the app.
 
-| Term         | Meaning                                                                                   |
-| ------------ | ----------------------------------------------------------------------------------------- |
-| Play         | Where you run a campaign                                                                  |
-| Studio       | Where a GameSystem and its flows are authored                                             |
-| Campaign     | One game being played, bound to a GameSystem                                              |
-| FlowRun      | The progress of a campaign through its flow                                               |
-| Draft        | The version of a GameSystem you are editing. Players never see it                         |
-| Release      | A published, numbered, unchangeable version of a GameSystem. A campaign plays one release |
-| Pinned       | A campaign stays on the release it started with until its player upgrades it              |
-| Restore      | Replaces a draft with the content of an older release                                     |
-| Library pack | A set of reusable items that GameSystems copy into their drafts                           |
-| Theme        | One of five looks a release may choose for its campaigns                                  |
-| Validation   | The test that says whether a draft could be published                                     |
+| Term         | Meaning                                                                                               |
+| ------------ | ----------------------------------------------------------------------------------------------------- |
+| Play         | Where you run a campaign                                                                              |
+| Studio       | Where a GameSystem and its flows are authored                                                         |
+| Campaign     | One game being played, bound to a GameSystem                                                          |
+| Play mode    | Whether a campaign is played on the Table or on the Page, chosen when it is made and changeable later |
+| FlowRun      | The progress of a campaign through its flow                                                           |
+| Draft        | The version of a GameSystem you are editing. Players never see it                                     |
+| Release      | A published, numbered, unchangeable version of a GameSystem. A campaign plays one release             |
+| Pinned       | A campaign stays on the release it started with until its player upgrades it                          |
+| Restore      | Replaces a draft with the content of an older release                                                 |
+| Library pack | A set of reusable items that GameSystems copy into their drafts                                       |
+| Theme        | One of five looks a release may choose for its campaigns                                              |
+| Validation   | The test that says whether a draft could be published                                                 |
 
 :::

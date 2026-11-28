@@ -53,7 +53,7 @@ describe('TablePage', () => {
       'Places',
       'Facts',
     ])
-    expect(screen.getByRole('button', { name: 'Open the notebook' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Open the whole notebook' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Back to the Play page/ })).toHaveAttribute(
       'href',
       `/play/campaigns/${lostMineCampaign.id}`,

@@ -44,7 +44,7 @@ test('a solo player plays from the table and finds the same campaign on the Play
   await tray.getByRole('button', { name: 'Roll 2d6' }).click()
 
   // The notebook opens full screen: this scene's answer is there, and a note is written in it.
-  await page.getByRole('button', { name: 'Open the notebook' }).click()
+  await page.getByRole('button', { name: 'Open the whole notebook' }).click()
   const notebook = page.getByRole('dialog', { name: 'Notebook' })
   await expect(notebook.getByText('A lighthouse keeper vanishes')).toBeVisible()
   await notebook.getByRole('textbox', { name: 'New note' }).fill('Written at the table')

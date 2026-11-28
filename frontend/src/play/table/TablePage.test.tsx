@@ -4,7 +4,7 @@ import { miniRelease } from '@/shared/print/testRelease'
 import type { FakeHandler } from '@/test/fakeApi'
 import { renderAppAt, signedInAs } from '@/test/renderApp'
 
-import { lostMineCampaign, lostMineInNewSession } from '../campaigns/fixtures'
+import { heistTrackers, lostMineCampaign, lostMineInNewSession } from '../campaigns/fixtures'
 import type { Campaign } from '../campaigns/useCampaigns'
 
 const json =
@@ -31,8 +31,8 @@ function renderTable(campaign: Campaign, handlers: Record<string, FakeHandler> =
 }
 
 describe('TablePage', () => {
-  it('lays the campaign on the mat, with the five slots and a way back to the Play page', async () => {
-    renderTable(lostMineCampaign)
+  it('lays the campaign on the mat, with every panel in its column and a way back to the Play page', async () => {
+    renderTable({ ...lostMineCampaign, trackers: heistTrackers })
 
     expect(await screen.findByRole('heading', { name: 'The lost mine' })).toBeInTheDocument()
     const row = screen.getByRole('list', { name: 'This session' })
@@ -40,9 +40,20 @@ describe('TablePage', () => {
     expect(
       screen.getByRole('button', { name: 'Session 1, 1 scene, top card At the gate' }),
     ).toBeInTheDocument()
-    for (const slot of ['Deck', 'Dice tray', 'Notebook', 'Oracle book', 'Flow map']) {
-      expect(screen.getByRole('region', { name: slot })).toBeInTheDocument()
-    }
+    const panels = (column: string) =>
+      within(screen.getByRole('complementary', { name: column }))
+        .getAllByRole('heading', { level: 2 })
+        .map((heading) => heading.textContent)
+    expect(panels('Your side')).toEqual(['Deck', 'Characters', 'Trackers'])
+    expect(panels('The story and the world')).toEqual([
+      'Dice',
+      'Oracles',
+      'Threads',
+      'NPCs',
+      'Places',
+      'Facts',
+    ])
+    expect(screen.getByRole('button', { name: 'Open the whole notebook' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Back to the Play page/ })).toHaveAttribute(
       'href',
       `/play/campaigns/${lostMineCampaign.id}`,

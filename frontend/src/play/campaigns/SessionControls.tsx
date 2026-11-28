@@ -5,8 +5,9 @@ import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { NativeSelect } from '@/shared/ui/native-select'
 
-import { playOrdinals, titleAddsToType } from '../journal/sceneLabels'
+import { titleAddsToType } from '../journal/sceneLabels'
 import { PartyEditor } from './PartyEditor'
+import { playPosition } from './playPosition'
 import {
   useEndSession,
   useRenameScene,
@@ -18,29 +19,6 @@ import {
 
 /** The API's limit on a scene title (`Scene::MAX_TITLE_LENGTH`), after trimming. */
 const MAX_SCENE_TITLE_LENGTH = 100
-
-/** "Session 2 · Scene 1: Into the dark" (numbering the scenes of play only), or where play stands before that. */
-function playPosition(campaign: Campaign) {
-  const session = campaign.sessions.find(({ number }) => number === campaign.currentSessionNumber)
-  if (session === undefined) {
-    // Between sessions: say which one ended, and only a campaign with none has not begun.
-    const last = campaign.sessions.at(-1)
-    return last === undefined ? 'No session yet' : `Session ${String(last.number)} ended`
-  }
-  const scene = session.scenes.find(({ number }) => number === campaign.currentSceneNumber)
-  const sessionLabel = `Session ${String(session.number)}`
-  if (scene === undefined) {
-    return `${sessionLabel} · No scene yet`
-  }
-  // A title that only repeats the Scene Type ("Legwork 1") reads as the type alone.
-  const title = titleAddsToType(scene.title, scene.sceneTypeName)
-    ? scene.title
-    : (scene.sceneTypeName ?? scene.title)
-  const ordinal = playOrdinals(session.scenes).get(scene.number)
-  return ordinal === undefined
-    ? `${sessionLabel} · ${title}`
-    : `${sessionLabel} · Scene ${String(ordinal)}: ${title}`
-}
 
 /** Where play stands, with the controls to start the next session or scene. */
 export function SessionControls({ campaign }: { campaign: Campaign }) {

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Eye, Feather, HeartPulse, MapPin, Route, ScrollText, UserRound, Users } from 'lucide-react'
+import { Feather } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 
 import { cn } from '@/shared/lib/utils'
@@ -10,10 +10,7 @@ import { OrnamentDivider } from '@/shared/ui/ornament-divider'
 import { SegmentedControl, SegmentedControlItem } from '@/shared/ui/segmented-control'
 import { TitleMark } from '@/shared/ui/title-mark'
 
-import { CharactersPanel } from '../characters/CharactersPanel'
 import { DieShape } from '@/shared/ui/die-shape'
-import { DiceRoller } from '../dice/DiceRoller'
-import { FactsPanel } from '../facts/FactsPanel'
 import { FlowIntroduction } from '../flow/FlowIntroduction'
 import { FocusPanel } from '../flow/FocusPanel'
 import { GuidedControls } from '../flow/GuidedParts'
@@ -23,17 +20,23 @@ import { useFlowView, type FlowView } from '../flow/useFlowView'
 import { useKeepPanelInPlace } from '../flow/useKeepPanelInPlace'
 import { Journal } from '../journal/Journal'
 import { NoteComposer } from '../journal/NoteComposer'
-import { useJournal, useRecordRoll } from '../journal/useJournal'
+import { useJournal } from '../journal/useJournal'
 import { OpenListProvider } from '../lists/ListLinks'
-import { ListPanel } from '../lists/ListPanel'
-import type { ListKind } from '../lists/useLists'
-import { OraclePanel } from '../oracles/OraclePanel'
-import { TrackersPanel } from '../trackers/TrackersPanel'
-import { visibleTrackers } from '../trackers/useTrackers'
+import { CampaignDice } from './CampaignDice'
 import { CampaignTransferAction } from './CampaignTransferDialog'
 import { CreditsNotice } from './CreditsNotice'
-import { openPlayPanel } from './openPlayPanel'
+import { noSceneHint } from './noSceneHint'
+import { openList } from './openPlayPanel'
 import { PlayPanel } from './PlayPanel'
+import {
+  CharactersPlayPanel,
+  FactsPlayPanel,
+  NpcsPlayPanel,
+  OraclesPlayPanel,
+  PlacesPlayPanel,
+  ThreadsPlayPanel,
+  TrackersPlayPanel,
+} from './PlayPanels'
 import { ReleaseUpgradeAction } from './ReleaseUpgradeDialog'
 import { releaseLabel } from './releaseLabel'
 import { SessionControls } from './SessionControls'
@@ -80,11 +83,6 @@ function CampaignState({ campaign }: { campaign: ReturnType<typeof useCampaign> 
   }
 }
 
-/** The items still open: a closed one is out of the way in its panel, so it is out of the badge too. */
-function openCount(items: { status: 'open' | 'closed' }[]) {
-  return items.filter(({ status }) => status === 'open').length
-}
-
 function BackLink() {
   return (
     <Link
@@ -96,29 +94,18 @@ function BackLink() {
   )
 }
 
-/** Shown wherever a control needs a current scene to record in. */
-const noSceneHint = 'Start a scene to write in the journal.'
-
 /** The Play screen: where play stands, the journal, and the tools that write in it. */
 function CampaignPlay({ campaign }: { campaign: Campaign }) {
   // The whole viewport belongs to the campaign, so the release's Theme covers the header too.
   useCampaignTheme(campaign.pinnedRelease.theme)
   const hasScene = campaign.currentSceneNumber !== null
-  const scene = campaign.sessions
-    .find(({ number }) => number === campaign.currentSessionNumber)
-    ?.scenes.find(({ number }) => number === campaign.currentSceneNumber)
-  const flow = campaign.flows.find(({ key }) => key === campaign.flowKey)
   const [view, setView] = useFlowView(campaign)
-  const trackers = visibleTrackers(campaign)
   const focused = campaign.flowRun !== null && view === 'focus'
   // Measured once the Journal has loaded: the load itself is no growth to follow.
   const journalLoaded = useJournal(campaign.id).status === 'success'
   const { journalRef, panelRef } = useKeepPanelInPlace(!focused && journalLoaded)
   // Shared by the step card and the controls below the composer, so one pending state covers both.
   const command = useFlowRunCommand(campaign.id)
-  const openList = (kind: ListKind) => {
-    openPlayPanel({ npc: 'npcs', thread: 'threads', place: 'places' }[kind])
-  }
 
   return (
     <OpenListProvider value={openList}>
@@ -196,84 +183,13 @@ function CampaignPlay({ campaign }: { campaign: Campaign }) {
           >
             <CampaignDice campaignId={campaign.id} disabled={!hasScene} />
           </PlayPanel>
-          {trackers.length > 0 && (
-            <PlayPanel
-              id="trackers"
-              title="Trackers"
-              icon={<HeartPulse />}
-              count={trackers.length}
-              help="Counters and clocks the flow reads to decide what happens next."
-            >
-              <TrackersPanel campaign={campaign} />
-            </PlayPanel>
-          )}
-          <PlayPanel
-            id="facts"
-            title="Facts"
-            icon={<ScrollText />}
-            count={campaign.facts.length}
-            help="What the story has settled. The flow asks for some; refill one when play changes it."
-          >
-            <FactsPanel campaign={campaign} />
-          </PlayPanel>
-          <PlayPanel
-            id="threads"
-            title="Threads"
-            icon={<Route />}
-            count={openCount(campaign.threads)}
-            help="The open questions and goals your story follows. Add one when something needs resolving, such as a mystery, a promise or a rival, and close it when it is settled."
-          >
-            <ListPanel campaign={campaign} kind="thread" />
-          </PlayPanel>
-          <PlayPanel
-            id="places"
-            title="Places"
-            icon={<MapPin />}
-            count={openCount(campaign.places)}
-            help="The towns, sites and rooms your story visits. Add one when the party finds it, and close it when it is cleared or lost."
-          >
-            <ListPanel campaign={campaign} kind="place" />
-          </PlayPanel>
-          <PlayPanel
-            id="npcs"
-            title="NPCs"
-            icon={<Users />}
-            count={openCount(campaign.npcs)}
-            help="The people met in play. Add them as they appear; the flow adds some too."
-          >
-            <ListPanel campaign={campaign} kind="npc" />
-          </PlayPanel>
-          <PlayPanel
-            id="characters"
-            title="Characters"
-            icon={<UserRound />}
-            count={campaign.characters.length}
-            help="Your characters and their sheets. Open one to read or edit it."
-          >
-            <CharactersPanel campaign={campaign} />
-          </PlayPanel>
-          <PlayPanel
-            id="oracles"
-            frame
-            title="Oracles"
-            icon={<Eye />}
-            help="Ask a yes/no question or roll a table when you need ideas. The result is yours to interpret."
-          >
-            <OraclePanel
-              campaignId={campaign.id}
-              tables={campaign.oracleTables}
-              likelihoodOracles={campaign.likelihoodOracles}
-              sceneOracleKeys={
-                campaign.sceneTypes.find(({ key }) => key === scene?.sceneType)?.oracles
-              }
-              flow={
-                flow === undefined || campaign.flowRun?.status !== 'active'
-                  ? null
-                  : { name: flow.name, oracleKeys: flow.oracles }
-              }
-              disabled={!hasScene}
-            />
-          </PlayPanel>
+          <TrackersPlayPanel campaign={campaign} />
+          <FactsPlayPanel campaign={campaign} />
+          <ThreadsPlayPanel campaign={campaign} />
+          <PlacesPlayPanel campaign={campaign} />
+          <NpcsPlayPanel campaign={campaign} />
+          <CharactersPlayPanel campaign={campaign} />
+          <OraclesPlayPanel campaign={campaign} />
         </aside>
       </div>
     </OpenListProvider>
@@ -352,19 +268,4 @@ function CampaignJournal({ campaign }: { campaign: Campaign }) {
         />
       )
   }
-}
-
-/** The dice roller, recording every roll in the journal. */
-function CampaignDice({ campaignId, disabled }: { campaignId: string; disabled: boolean }) {
-  const recordRoll = useRecordRoll(campaignId)
-  return (
-    <DiceRoller
-      onRoll={(expression) => {
-        recordRoll.mutate({ expression })
-      }}
-      pending={recordRoll.isPending}
-      error={recordRoll.error}
-      disabled={disabled}
-    />
-  )
 }

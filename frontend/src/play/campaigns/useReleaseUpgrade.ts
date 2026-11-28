@@ -4,7 +4,13 @@ import type { components } from '@/shared/api/schema'
 import { useApiClient } from '@/shared/api/useApiClient'
 
 import { campaignReleaseKey } from './useCampaignRelease'
-import { campaignError, campaignKey, explainedRefusals, type Campaign } from './useCampaigns'
+import {
+  campaignError,
+  campaignKey,
+  explainedRefusals,
+  useGameSystems,
+  type Campaign,
+} from './useCampaigns'
 
 export type ReleaseUpgrade = components['schemas']['ReleaseUpgradeResponse']
 export type ReleaseUpgradePlan = components['schemas']['ReleaseUpgradePlanResponse']
@@ -83,4 +89,15 @@ export function useUpgradeCampaignRelease(campaignId: string) {
       void queryClient.invalidateQueries({ queryKey: campaignKey(campaignId) })
     },
   })
+}
+
+/**
+ * The version a campaign can upgrade to, or null when it plays the latest release (or the
+ * GameSystems have not loaded).
+ */
+export function useLatestReleaseVersion(campaign: Campaign): number | null {
+  const gameSystems = useGameSystems()
+  const { gameSystemKey, version } = campaign.pinnedRelease
+  const latest = gameSystems.data?.find((system) => system.gameSystemKey === gameSystemKey)
+  return latest === undefined || latest.version <= version ? null : latest.version
 }

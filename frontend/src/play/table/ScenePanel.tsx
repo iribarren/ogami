@@ -77,19 +77,41 @@ export function ScenePanel({
       className="rounded-2xl border bg-[var(--table-mat)] p-5 max-lg:p-1.5"
     >
       <div className="max-h-[75dvh] min-h-[32rem] overflow-y-auto rounded-xl border-2 border-primary bg-card text-card-foreground shadow-[var(--table-card-shadow)] max-lg:max-h-[calc(100dvh-10rem)]">
-        <header className="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 border-b bg-card p-3">
-          <Button
-            ref={back}
-            type="button"
-            variant="outline"
-            size="sm"
-            aria-label="Back to the table"
-            onClick={onClose}
-          >
-            <ArrowLeft aria-hidden="true" />
-            {phone ? 'Table' : 'Back to the table'}
-          </Button>
-          <div className="min-w-0 flex-1">
+        <header className="sticky top-0 z-10 space-y-2 border-b bg-card p-3">
+          {/* Controls on one row, the title on its own row below them, so it gets the full width. */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Button
+              ref={back}
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-label="Back to the table"
+              onClick={onClose}
+            >
+              <ArrowLeft aria-hidden="true" />
+              {phone ? 'Table' : 'Back to the table'}
+            </Button>
+            <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1">
+              {scene !== undefined && (
+                <>
+                  {(scene.sceneTypeName ?? scene.sceneType) != null && (
+                    <Badge variant="secondary">{scene.sceneTypeName ?? scene.sceneType}</Badge>
+                  )}
+                  <Badge>Now playing</Badge>
+                </>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Close the scene"
+                onClick={onClose}
+              >
+                <X aria-hidden="true" />
+              </Button>
+            </div>
+          </div>
+          <div className="min-w-0">
             {scene !== undefined && (
               <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 Scene {scene.number}
@@ -99,23 +121,6 @@ export function ScenePanel({
               {scene === undefined ? 'Play' : scene.title}
             </h2>
           </div>
-          {scene !== undefined && (
-            <>
-              {(scene.sceneTypeName ?? scene.sceneType) != null && (
-                <Badge variant="secondary">{scene.sceneTypeName ?? scene.sceneType}</Badge>
-              )}
-              <Badge>Now playing</Badge>
-            </>
-          )}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Close the scene"
-            onClick={onClose}
-          >
-            <X aria-hidden="true" />
-          </Button>
         </header>
         <div className="space-y-4 p-4">
           {scene === undefined && (

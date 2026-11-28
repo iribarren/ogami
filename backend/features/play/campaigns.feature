@@ -17,6 +17,16 @@ Feature: Play a campaign in sessions and scenes
     When release version 2 of the GameSystem "free-journal" named "Free journal, revised" is published
     Then my campaign "The lost mine" is pinned to version 1 of "free-journal" named "Free journal"
 
+  Scenario: A campaign is played on the Page unless I choose the Table
+    When I create the campaign "The lost mine" with the GameSystem "free-journal"
+    Then my campaign is played on the Page
+
+  Scenario: A campaign can be created to play on the Table and changed later
+    Given I created the campaign "The lost mine" with the GameSystem "free-journal" to play on the Table
+    Then my campaign is played on the Table
+    When I change my campaign to play on the Page
+    Then my campaign is played on the Page
+
   Scenario: A campaign cannot be created with an unknown GameSystem
     When I try to create the campaign "The lost mine" with the GameSystem "unknown"
     Then I am told that the GameSystem has no published release

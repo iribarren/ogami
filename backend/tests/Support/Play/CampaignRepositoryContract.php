@@ -29,6 +29,7 @@ use App\Play\Domain\Campaign\Lists\PlaceId;
 use App\Play\Domain\Campaign\Lists\Thread;
 use App\Play\Domain\Campaign\Lists\ThreadId;
 use App\Play\Domain\Campaign\PinnedRelease;
+use App\Play\Domain\Campaign\PlayMode;
 use App\Play\Domain\Campaign\Scene;
 use App\Play\Domain\Campaign\SceneKind;
 use App\Play\Domain\GameSystem\FactSlot;
@@ -97,6 +98,23 @@ trait CampaignRepositoryContract
         self::assertSame(2, $loaded->currentSession()?->number());
         self::assertNull($loaded->currentScene());
         self::assertEquals($campaign, $loaded);
+    }
+
+    #[Test]
+    public function itKeepsThePlayModeAndSavesItsChange(): void
+    {
+        $id = CampaignId::fromString('01890a5d-ac96-774b-bcce-b302099a8057');
+        $campaign = Campaign::create($id, self::OWNER, 'The lost mine', PinnedRelease::of('free-journal', 3, 'Free journal'), new \DateTimeImmutable('2026-10-06T10:00:00+00:00'), playMode: PlayMode::Table);
+        $this->campaigns()->add($campaign);
+
+        $loaded = $this->reloaded($campaign);
+        self::assertSame(PlayMode::Table, $loaded->playMode());
+
+        $loaded->changePlayMode(PlayMode::Page);
+        $this->campaigns()->save($loaded);
+
+        $changed = $this->reloaded($loaded);
+        self::assertSame(PlayMode::Page, $changed->playMode());
     }
 
     #[Test]

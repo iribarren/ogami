@@ -32,6 +32,7 @@ use App\Play\Domain\Campaign\Lists\PlaceId;
 use App\Play\Domain\Campaign\Lists\Thread;
 use App\Play\Domain\Campaign\Lists\ThreadId;
 use App\Play\Domain\Campaign\PinnedRelease;
+use App\Play\Domain\Campaign\PlayMode;
 use App\Play\Domain\Campaign\Scene;
 use App\Play\Domain\Campaign\SceneKind;
 use App\Play\Domain\Campaign\Session;
@@ -1043,6 +1044,21 @@ final class DoctrineCampaignRepositoryTest extends KernelTestCase
 
         self::assertSame([], $campaign?->facts($this->release()));
         self::assertSame('[]', $connection->fetchOne('SELECT facts FROM play_campaign'));
+    }
+
+    #[Test]
+    public function aRowStoredBeforePlayModesExistedIsPlayedOnThePage(): void
+    {
+        $connection = $this->entityManager->getConnection();
+        $connection->executeStatement(
+            "INSERT INTO play_campaign (id, owner_id, name, game_system_key, release_version, game_system_name, created_at, sessions, tracker_values) VALUES ('01890a5d-ac96-774b-bcce-b302099a8057', ?, 'Old', 'heist', 1, 'Heist', '2026-10-06 10:00:00+00', '[]', '{}')",
+            [self::OWNER],
+        );
+
+        $campaign = $this->repository->ofId(CampaignId::fromString('01890a5d-ac96-774b-bcce-b302099a8057'));
+
+        self::assertSame(PlayMode::Page, $campaign?->playMode());
+        self::assertSame('page', $connection->fetchOne('SELECT play_mode FROM play_campaign'));
     }
 
     #[Test]

@@ -397,6 +397,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/campaigns/{campaignId}/play-mode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change how one of my campaigns is played: on the Table or on the Page */
+        put: operations["changePlayMode"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/campaigns/{campaignId}/scenes/current/title": {
         parameters: {
             query?: never;
@@ -2162,6 +2179,12 @@ export interface components {
              * @example heist
              */
             flowKey?: string | null;
+            /**
+             * @description How the campaign is played: on the Table or on the Page; absent or null for the Page.
+             * @example table
+             * @enum {string|null}
+             */
+            playMode?: "table" | "page" | null;
         };
         CreditsResponse: {
             /**
@@ -3225,6 +3248,12 @@ export interface components {
             facts: components["schemas"]["FactResponse"][];
             /** @description The campaign's Characters in creation order; their values follow the pinned release's sheet. */
             characters: components["schemas"]["CharacterResponse"][];
+            /**
+             * @description How the campaign is played: on the Table or on the Page; campaigns created before play modes are played on the Page.
+             * @example page
+             * @enum {string}
+             */
+            playMode: "table" | "page";
         };
         /** @description A title, a Scene Type, or both. */
         StartSceneRequest: {
@@ -3245,6 +3274,14 @@ export interface components {
              * @example firefight
              */
             sceneType: string;
+        };
+        ChangeCampaignPlayModeRequest: {
+            /**
+             * @description How the campaign is played from now on: on the Table or on the Page.
+             * @example table
+             * @enum {string}
+             */
+            playMode: "table" | "page";
         };
         RenameSceneRequest: {
             /**
@@ -7680,7 +7717,7 @@ export interface operations {
                     "application/json": components["schemas"]["CampaignResponse"];
                 };
             };
-            /** @description The JSON body is malformed, has no string "name" or "gameSystemKey", or a "flowKey" that is not a string. */
+            /** @description The JSON body is malformed, has no string "name" or "gameSystemKey", or a "flowKey" or "playMode" that is not a string. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -7734,7 +7771,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The name is blank or too long, or Play cannot read the latest release of the GameSystem yet. */
+            /** @description The name is blank or too long, the play mode is neither "table" nor "page", or Play cannot read the latest release of the GameSystem yet. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -8096,6 +8133,95 @@ export interface operations {
                 };
             };
             /** @description A formula of a band bound or tracker Effect value divides by zero or overflows; nothing changed. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    changePlayMode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaignId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeCampaignPlayModeRequest"];
+            };
+        };
+        responses: {
+            /** @description The campaign with its new play mode; the same mode again changes nothing. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignResponse"];
+                };
+            };
+            /** @description The JSON body is malformed or has no string "playMode". */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No session. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The user is not a solo player. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No campaign of the player has this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Another request changed the campaign meanwhile. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The body is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The play mode is neither "table" nor "page". */
             422: {
                 headers: {
                     [name: string]: unknown;

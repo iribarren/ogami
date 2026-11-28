@@ -180,17 +180,19 @@ final class Campaign
         private array $facts = [],
         private array $characters = [],
         private array $places = [],
+        private PlayMode $playMode = PlayMode::Page,
     ) {
     }
 
     /**
      * @param list<Tracker> $trackers the Trackers of the pinned release: counters start at their initial value, clocks at 0
      * @param ?Flow         $flow     a Flow of the pinned release to play along, or null to play freely
+     * @param PlayMode      $playMode how the campaign is played; the Page unless told otherwise
      *
      * @throws InvalidCampaignOwner when the owner id is blank
      * @throws InvalidCampaignName  when the trimmed name is blank or longer than 100 characters
      */
-    public static function create(CampaignId $id, string $ownerId, string $name, PinnedRelease $pinnedRelease, \DateTimeImmutable $createdAt, array $trackers = [], ?Flow $flow = null): self
+    public static function create(CampaignId $id, string $ownerId, string $name, PinnedRelease $pinnedRelease, \DateTimeImmutable $createdAt, array $trackers = [], ?Flow $flow = null, PlayMode $playMode = PlayMode::Page): self
     {
         if ('' === trim($ownerId)) {
             throw InvalidCampaignOwner::blank();
@@ -211,14 +213,14 @@ final class Campaign
             $trackerValues[$tracker->key] = $tracker->initial;
         }
 
-        return self::reconstitute($id, $ownerId, $name, $pinnedRelease, $createdAt, [], $trackerValues, $flow?->key, $flow instanceof Flow ? FlowRun::start() : null);
+        return self::reconstitute($id, $ownerId, $name, $pinnedRelease, $createdAt, [], $trackerValues, $flow?->key, $flow instanceof Flow ? FlowRun::start() : null, playMode: $playMode);
     }
 
     /**
      * Starts a new campaign from this one (ADR 0046), on the latest release of the same GameSystem,
      * which this campaign plays: it carries every NPC, Thread, Place and Campaign fact and the chosen
      * Characters, all with their ids, and starts the rest as Campaign::create() does (Trackers at
-     * their initial value, a fresh FlowRun when it plays a Flow, no sessions). An NPC whose
+     * their initial value, a fresh FlowRun when it plays a Flow, no sessions) and keeps the play mode. An NPC whose
      * Character stays behind keeps its data and loses the promotion. This campaign is not changed.
      *
      * @param GameSystemSnapshot $latest       the latest release of the GameSystem; this campaign must play it
@@ -256,7 +258,7 @@ final class Campaign
             $carried[$characterId->toString()] = true;
         }
 
-        $new = self::create($id, $this->ownerId, $name, $this->pinnedRelease(), $createdAt, $latest->trackers(), $flow);
+        $new = self::create($id, $this->ownerId, $name, $this->pinnedRelease(), $createdAt, $latest->trackers(), $flow, $this->playMode);
         $new->characters = array_values(array_filter($this->characters, static fn (Character $character): bool => isset($carried[$character->id()->toString()])));
         $new->npcs = array_map(static fn (Npc $npc): Npc => $npc->promotedTo() instanceof CharacterId && !isset($carried[$npc->promotedTo()->toString()]) ? $npc->withoutPromotion() : $npc, $this->npcs);
         $new->threads = $this->threads;
@@ -282,6 +284,7 @@ final class Campaign
      * @param list<Fact>         $facts         in creation order
      * @param list<Character>    $characters    in creation order
      * @param list<Place>        $places        in creation order
+     * @param PlayMode           $playMode      how the campaign is played; rows stored before play modes read as the Page
      *
      * @throws NpcAlreadyExists       when two NPCs share an id
      * @throws CharacterAlreadyExists when two Characters share an id
@@ -296,7 +299,7 @@ final class Campaign
      * @throws UnknownFact            when a link names a fact the campaign does not hold
      * @throws InvalidPromotion       when a promotion is named by one side only
      */
-    public static function reconstitute(CampaignId $id, string $ownerId, string $name, PinnedRelease $pinnedRelease, \DateTimeImmutable $createdAt, array $sessions, array $trackerValues = [], ?string $flowKey = null, ?FlowRun $flowRun = null, array $npcs = [], array $threads = [], array $facts = [], array $characters = [], array $places = []): self
+    public static function reconstitute(CampaignId $id, string $ownerId, string $name, PinnedRelease $pinnedRelease, \DateTimeImmutable $createdAt, array $sessions, array $trackerValues = [], ?string $flowKey = null, ?FlowRun $flowRun = null, array $npcs = [], array $threads = [], array $facts = [], array $characters = [], array $places = [], PlayMode $playMode = PlayMode::Page): self
     {
         $npcIds = [];
         foreach ($npcs as $npc) {
@@ -354,6 +357,7 @@ final class Campaign
             $facts,
             $characters,
             $places,
+            $playMode,
         );
         $campaign->flowRun = $flowRun;
         $campaign->startMissingFlowRun();
@@ -1695,6 +1699,14 @@ final class Campaign
     }
 
     /**
+     * Changes how the campaign is played (ADR 0055). Nothing else changes; the same mode again is a no-op.
+     */
+    public function changePlayMode(PlayMode $playMode): void
+    {
+        $this->playMode = $playMode;
+    }
+
+    /**
      * Pauses guidance: the player plays freely until it resumes.
      *
      * @throws FlowRunNotActive when the campaign plays freely, guidance is already paused or the Flow is complete
@@ -2337,6 +2349,11 @@ final class Campaign
     public function pinnedRelease(): PinnedRelease
     {
         return PinnedRelease::of($this->gameSystemKey, $this->releaseVersion, $this->gameSystemName);
+    }
+
+    public function playMode(): PlayMode
+    {
+        return $this->playMode;
     }
 
     public function createdAt(): \DateTimeImmutable

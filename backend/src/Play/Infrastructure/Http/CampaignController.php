@@ -7,6 +7,7 @@ namespace App\Play\Infrastructure\Http;
 use App\Identity\Application\AuthenticatedUser;
 use App\Play\Application\CampaignIdGenerator;
 use App\Play\Application\CampaignNotFound;
+use App\Play\Application\ChangeCampaignPlayMode;
 use App\Play\Application\CreateCampaign;
 use App\Play\Application\EditCurrentSceneCast;
 use App\Play\Application\EditCurrentSessionParty;
@@ -38,8 +39,10 @@ use App\Play\Domain\Campaign\Lists\InvalidNpc;
 use App\Play\Domain\Campaign\Lists\UnknownNpc;
 use App\Play\Domain\Campaign\NoCurrentScene;
 use App\Play\Domain\Campaign\NoCurrentSession;
+use App\Play\Domain\Campaign\PlayMode;
 use App\Play\Domain\Campaign\SessionAlreadyUnderWay;
 use App\Play\Domain\Campaign\UnknownCampaignTracker;
+use App\Play\Domain\Campaign\UnknownPlayMode;
 use App\Play\Domain\GameSystem\GameSystemReleaseNotFound;
 use App\Play\Domain\GameSystem\InvalidGameSystemRelease;
 use App\Play\Domain\GameSystem\UnknownFlow;
@@ -72,6 +75,7 @@ final readonly class CampaignController
     private const string MALFORMED_CAMPAIGN = 'Send a JSON object with a string "name", a string "gameSystemKey" and, to play a Flow, a string "flowKey", such as {"name": "The lost mine", "gameSystemKey": "ironsworn"}.';
     private const string MALFORMED_SCENE = 'Send a JSON object with a string "title", a string "sceneType" or both, such as {"title": "At the gate"} or {"sceneType": "legwork"}.';
     private const string MALFORMED_SCENE_TYPE = 'Send a JSON object with a string "sceneType", such as {"sceneType": "firefight"}.';
+    private const string MALFORMED_PLAY_MODE = 'Send a JSON object with a string "playMode", such as {"playMode": "table"}.';
     private const string MALFORMED_TITLE = 'Send a JSON object with a string "title", such as {"title": "The letter"}.';
     private const string MALFORMED_CAST = 'Send a JSON object with a list of strings "npcIds" and, to change the Characters in the cast, a list of strings "characterIds", such as {"npcIds": ["0199a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"]}.';
     private const string MALFORMED_PARTY = 'Send a JSON object with a list of strings "characterIds", such as {"characterIds": ["0199a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"]}.';
@@ -110,13 +114,13 @@ final readonly class CampaignController
         headers: [new OA\Header(header: 'Location', description: 'The URL of the new campaign.', schema: new OA\Schema(type: 'string'))],
         content: new OA\JsonContent(ref: new Model(type: CampaignResponse::class)),
     )]
-    #[OA\Response(response: 400, description: 'The JSON body is malformed, has no string "name" or "gameSystemKey", or a "flowKey" that is not a string.', content: new OA\JsonContent(ref: new Model(type: ErrorResponse::class)))]
+    #[OA\Response(response: 400, description: 'The JSON body is malformed, has no string "name" or "gameSystemKey", or a "flowKey" or "playMode" that is not a string.', content: new OA\JsonContent(ref: new Model(type: ErrorResponse::class)))]
     #[OA\Response(response: 401, description: 'No session.', content: new OA\JsonContent(ref: new Model(type: ErrorResponse::class)))]
     #[OA\Response(response: 403, description: 'The user is not a solo player.', content: new OA\JsonContent(ref: new Model(type: ErrorResponse::class)))]
     #[OA\Response(response: 404, description: 'The GameSystem has no published release, or its latest release has no Flow with this key.', content: new OA\JsonContent(ref: new Model(type: ErrorResponse::class)))]
     #[OA\Response(response: 409, description: 'The generated campaign id is already taken.', content: new OA\JsonContent(ref: new Model(type: ErrorResponse::class)))]
     #[OA\Response(response: 415, description: 'The body is not JSON.', content: new OA\JsonContent(ref: new Model(type: ErrorResponse::class)))]
-    #[OA\Response(response: 422, description: 'The name is blank or too long, or Play cannot read the latest release of the GameSystem yet.', content: new OA\JsonContent(ref: new Model(type: ErrorResponse::class)))]
+    #[OA\Response(response: 422, description: 'The name is blank or too long, the play mode is neither "table" nor "page", or Play cannot read the latest release of the GameSystem yet.', content: new OA\JsonContent(ref: new Model(type: ErrorResponse::class)))]
     public function create(Request $request, #[CurrentUser] AuthenticatedUser $user): JsonResponse
     {
         $body = $this->jsonBody($request, 'Send the campaign as JSON.', self::MALFORMED_CAMPAIGN);
@@ -127,14 +131,15 @@ final readonly class CampaignController
         $name = $body['name'] ?? null;
         $gameSystemKey = $body['gameSystemKey'] ?? null;
         $flowKey = $body['flowKey'] ?? null;
-        if (!\is_string($name) || !\is_string($gameSystemKey) || (null !== $flowKey && !\is_string($flowKey))) {
+        $playMode = $body['playMode'] ?? null;
+        if (!\is_string($name) || !\is_string($gameSystemKey) || (null !== $flowKey && !\is_string($flowKey)) || (null !== $playMode && !\is_string($playMode))) {
             return $this->error(self::MALFORMED_CAMPAIGN, Response::HTTP_BAD_REQUEST);
         }
 
         $campaignId = $this->campaignIds->generate()->toString();
         try {
-            $this->commandBus->dispatch(new CreateCampaign($campaignId, $user->id(), $name, $gameSystemKey, $flowKey));
-        } catch (InvalidCampaignName|InvalidGameSystemRelease|UnsupportedReleaseSchemaVersion $exception) {
+            $this->commandBus->dispatch(new CreateCampaign($campaignId, $user->id(), $name, $gameSystemKey, $flowKey, $playMode));
+        } catch (InvalidCampaignName|InvalidGameSystemRelease|UnsupportedReleaseSchemaVersion|UnknownPlayMode $exception) {
             return $this->error($exception->getMessage(), Response::HTTP_UNPROCESSABLE_ENTITY);
         } catch (GameSystemReleaseNotFound|UnknownFlow $exception) {
             return $this->error($exception->getMessage(), Response::HTTP_NOT_FOUND);
@@ -289,6 +294,42 @@ final readonly class CampaignController
         $scene = array_last(array_last($sessions)->scenes ?? []) ?? throw new \LogicException('The current scene was just switched.');
 
         return new JsonResponse(SceneResponse::fromView($scene));
+    }
+
+    #[Route('/api/campaigns/{campaignId}/play-mode', name: 'api_campaigns_play_mode', methods: ['PUT'])]
+    #[OA\Put(operationId: 'changePlayMode', summary: 'Change how one of my campaigns is played: on the Table or on the Page')]
+    #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: new Model(type: ChangeCampaignPlayModeRequest::class)))]
+    #[OA\Response(response: 200, description: 'The campaign with its new play mode; the same mode again changes nothing.', content: new OA\JsonContent(ref: new Model(type: CampaignResponse::class)))]
+    #[OA\Response(response: 400, description: 'The JSON body is malformed or has no string "playMode".', content: new OA\JsonContent(ref: new Model(type: ErrorResponse::class)))]
+    #[OA\Response(response: 401, description: 'No session.', content: new OA\JsonContent(ref: new Model(type: ErrorResponse::class)))]
+    #[OA\Response(response: 403, description: 'The user is not a solo player.', content: new OA\JsonContent(ref: new Model(type: ErrorResponse::class)))]
+    #[OA\Response(response: 404, description: 'No campaign of the player has this id.', content: new OA\JsonContent(ref: new Model(type: ErrorResponse::class)))]
+    #[OA\Response(response: 409, description: 'Another request changed the campaign meanwhile.', content: new OA\JsonContent(ref: new Model(type: ErrorResponse::class)))]
+    #[OA\Response(response: 415, description: 'The body is not JSON.', content: new OA\JsonContent(ref: new Model(type: ErrorResponse::class)))]
+    #[OA\Response(response: 422, description: 'The play mode is neither "table" nor "page".', content: new OA\JsonContent(ref: new Model(type: ErrorResponse::class)))]
+    public function changePlayMode(string $campaignId, Request $request, #[CurrentUser] AuthenticatedUser $user): JsonResponse
+    {
+        $body = $this->jsonBody($request, 'Send the play mode as JSON.', self::MALFORMED_PLAY_MODE);
+        if ($body instanceof JsonResponse) {
+            return $body;
+        }
+
+        $playMode = $body['playMode'] ?? null;
+        if (!\is_string($playMode)) {
+            return $this->error(self::MALFORMED_PLAY_MODE, Response::HTTP_BAD_REQUEST);
+        }
+
+        try {
+            $this->commandBus->dispatch(new ChangeCampaignPlayMode($campaignId, $user->id(), PlayMode::parse($playMode)));
+
+            return $this->campaign($campaignId, $user, Response::HTTP_OK);
+        } catch (CampaignNotFound $exception) {
+            return $this->error($exception->getMessage(), Response::HTTP_NOT_FOUND);
+        } catch (CampaignModifiedConcurrently $exception) {
+            return $this->error($exception->getMessage(), Response::HTTP_CONFLICT);
+        } catch (UnknownPlayMode $exception) {
+            return $this->error($exception->getMessage(), Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
     }
 
     #[Route('/api/campaigns/{campaignId}/scenes/current/title', name: 'api_campaigns_scenes_current_title', methods: ['PUT'])]

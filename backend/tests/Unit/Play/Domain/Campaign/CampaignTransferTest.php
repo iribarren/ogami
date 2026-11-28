@@ -24,6 +24,7 @@ use App\Play\Domain\Campaign\Lists\PlaceId;
 use App\Play\Domain\Campaign\Lists\Thread;
 use App\Play\Domain\Campaign\Lists\ThreadId;
 use App\Play\Domain\Campaign\PinnedRelease;
+use App\Play\Domain\Campaign\PlayMode;
 use App\Play\Domain\Campaign\Transfer\TransferFromOutdatedRelease;
 use App\Play\Domain\Campaign\Transfer\TransferToAnotherGameSystem;
 use App\Play\Domain\GameSystem\GameSystemSnapshot;
@@ -63,6 +64,19 @@ final class CampaignTransferTest extends TestCase
         self::assertSame(['campaign-2', 'user-1', 'Making a Name', 'heist', 2, 'Heist'], [$new->id()->toString(), $new->ownerId(), $new->name(), $new->pinnedRelease()->gameSystemKey(), $new->pinnedRelease()->releaseVersion(), $new->pinnedRelease()->gameSystemName()]);
         self::assertEquals(new \DateTimeImmutable('2026-10-30T10:00:00+00:00'), $new->createdAt());
         self::assertSame(1, $new->version());
+    }
+
+    #[Test]
+    public function theNewCampaignKeepsThePlayModeOfTheSource(): void
+    {
+        $source = $this->source();
+        self::assertSame(PlayMode::Page, $source->transfer(CampaignId::fromString('campaign-2'), 'Making a Name', $this->release, null, [], new \DateTimeImmutable())->playMode());
+
+        $source->changePlayMode(PlayMode::Table);
+        $new = $source->transfer(CampaignId::fromString('campaign-3'), 'Making a Name', $this->release, null, [], new \DateTimeImmutable());
+
+        self::assertSame(PlayMode::Table, $new->playMode());
+        self::assertSame(PlayMode::Table, $source->playMode());
     }
 
     #[Test]

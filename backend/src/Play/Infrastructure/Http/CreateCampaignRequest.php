@@ -24,6 +24,8 @@ final readonly class CreateCampaignRequest
         public string $gameSystemKey,
         #[OA\Property(description: 'A Flow of that release to play along; absent or null to play freely (the release\'s default Flow is not applied).', example: 'heist', nullable: true)]
         public ?string $flowKey,
+        #[OA\Property(description: 'How the campaign is played: on the Table or on the Page; absent or null for the Page.', example: 'table', nullable: true, enum: ['table', 'page'])]
+        public ?string $playMode,
     ) {
     }
 }

@@ -331,6 +331,7 @@ final class CampaignApiTest extends WebTestCase
                 'factSlots' => [],
                 'facts' => [],
                 'characters' => [],
+                'playMode' => 'page',
             ], \JSON_THROW_ON_ERROR),
             $this->content(),
         );
@@ -717,6 +718,7 @@ final class CampaignApiTest extends WebTestCase
             'factSlots' => [],
             'facts' => [],
             'characters' => [],
+            'playMode' => 'page',
         ], \JSON_THROW_ON_ERROR);
     }
 

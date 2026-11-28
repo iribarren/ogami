@@ -74,7 +74,9 @@ describe('the deck', () => {
       { 'flow-run/pick/roll': picked },
     )
 
-    await user.click(await screen.findByRole('button', { name: 'Roll on Weather' }))
+    // The Oracles panel offers the same table: the deck is the one inside its own panel.
+    const deck = within(await screen.findByRole('region', { name: 'Deck' }))
+    await user.click(deck.getByRole('button', { name: 'Roll on Weather' }))
 
     await waitFor(() => {
       expect(sent).toHaveProperty(['flow-run/pick/roll'])
@@ -104,8 +106,9 @@ describe('the deck', () => {
       'flow-run/pick/roll': () => Response.json({ error: 'Not now.' }, { status: 422 }),
     })
 
-    await user.click(await screen.findByRole('button', { name: 'Roll on Weather' }))
+    const deck = within(await screen.findByRole('region', { name: 'Deck' }))
+    await user.click(deck.getByRole('button', { name: 'Roll on Weather' }))
 
-    expect((await screen.findByRole('alert')).textContent).toContain('Not now.')
+    expect((await deck.findByRole('alert')).textContent).toContain('Not now.')
   })
 })

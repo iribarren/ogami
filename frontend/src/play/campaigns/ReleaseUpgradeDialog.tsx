@@ -14,29 +14,45 @@ import {
 } from '@/shared/ui/dialog'
 
 import {
+  useLatestReleaseVersion,
   useReleaseUpgradePreview,
   useUpgradeCampaignRelease,
   type ReleaseUpgradePlan,
   type UpgradeFieldChange,
   type UpgradeTrackerChange,
 } from './useReleaseUpgrade'
-import { useGameSystems, type Campaign } from './useCampaigns'
+import type { Campaign } from './useCampaigns'
 
 /**
  * The "Upgrade to vN" button of the campaign header, only when the GameSystem's latest release
  * is newer than the pinned one. Nothing is offered while the GameSystems load or fail to load:
  * the preview and the server decide again anyway.
  */
-export function ReleaseUpgradeAction({ campaign }: { campaign: Campaign }) {
-  const gameSystems = useGameSystems()
-  const { gameSystemKey, version } = campaign.pinnedRelease
-  const latest = gameSystems.data?.find((system) => system.gameSystemKey === gameSystemKey)
+export function ReleaseUpgradeAction({
+  campaign,
+  control,
+}: {
+  campaign: Campaign
+  control?: DialogControl
+}) {
+  const latestVersion = useLatestReleaseVersion(campaign)
 
-  if (latest === undefined || latest.version <= version) {
+  if (latestVersion === null) {
     return null
   }
 
-  return <ReleaseUpgradeDialog campaign={campaign} latestVersion={latest.version} />
+  return (
+    <ReleaseUpgradeDialog campaign={campaign} latestVersion={latestVersion} control={control} />
+  )
+}
+
+/**
+ * Opens and closes a dialog from outside (a menu item), instead of by its own trigger button.
+ * Without it the dialog brings its own button.
+ */
+export interface DialogControl {
+  open: boolean
+  onOpenChange: (open: boolean) => void
 }
 
 /**
@@ -48,11 +64,15 @@ export function ReleaseUpgradeAction({ campaign }: { campaign: Campaign }) {
 function ReleaseUpgradeDialog({
   campaign,
   latestVersion,
+  control,
 }: {
   campaign: Campaign
   latestVersion: number
+  control?: DialogControl
 }) {
-  const [open, setOpen] = useState(false)
+  const [ownOpen, setOwnOpen] = useState(false)
+  const open = control?.open ?? ownOpen
+  const setOpen = control?.onOpenChange ?? setOwnOpen
   const preview = useReleaseUpgradePreview(campaign.id, open)
   const upgrade = useUpgradeCampaignRelease(campaign.id)
   const plan = preview.data?.plan ?? null
@@ -64,11 +84,13 @@ function ReleaseUpgradeDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm">
-          Upgrade to v{latestVersion}
-        </Button>
-      </DialogTrigger>
+      {control === undefined && (
+        <DialogTrigger asChild>
+          <Button type="button" variant="outline" size="sm">
+            Upgrade to v{latestVersion}
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>

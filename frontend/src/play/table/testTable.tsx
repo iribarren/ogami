@@ -23,6 +23,8 @@ export function renderTableOf(
   campaign: Campaign,
   commands: Record<string, FakeHandler> = {},
   journal: unknown[] | FakeHandler = [],
+  /** Handlers by their full `METHOD /path`, for what is not a command of the campaign. */
+  others: Record<string, FakeHandler> = {},
 ) {
   const path = `/api/campaigns/${campaign.id}`
   const sent: Record<string, unknown> = {}
@@ -31,6 +33,7 @@ export function renderTableOf(
     [`GET ${path}`]: () => Response.json(campaign),
     [`GET ${path}/release`]: () => Response.json(release),
     [`GET ${path}/journal`]: typeof journal === 'function' ? journal : () => Response.json(journal),
+    ...others,
   }
   for (const [name, handler] of Object.entries(commands)) {
     handlers[`POST ${path}/${name}`] = async (request) => {

@@ -13,12 +13,11 @@ import {
 
 import type { Campaign } from '../campaigns/useCampaigns'
 import { FocusPanel } from '../flow/FocusPanel'
-import { GuidedControls } from '../flow/GuidedParts'
 import type { useFlowRunCommand } from '../flow/useFlowRun'
 
 /**
- * The panel a scene is played in (D3, D5 of play-tabletop): Play's own focus panel and guided
- * controls, unchanged, in a dialog that takes the whole screen on a phone and at least two thirds
+ * The panel a scene is played in (D3, D5 of play-tabletop): Play's own focus panel, unchanged (the guided
+ * controls live in the status bar), in a dialog that takes the whole screen on a phone and at least two thirds
  * of the width on a desktop, with its own scroll. The open state belongs to the table, so a
  * command that refreshes the campaign never closes it.
  */
@@ -71,10 +70,7 @@ export function ScenePanel({
         {flowRun === null ? (
           <NoFlow />
         ) : (
-          <>
-            <FocusPanel campaign={campaign} flowRun={flowRun} command={command} />
-            <GuidedControls campaign={campaign} flowRun={flowRun} command={command} />
-          </>
+          <FocusPanel campaign={campaign} flowRun={flowRun} command={command} />
         )}
         <DialogClose asChild>
           <Button type="button" variant="outline" className="justify-self-start">

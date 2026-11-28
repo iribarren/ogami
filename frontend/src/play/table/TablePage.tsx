@@ -1,19 +1,33 @@
 import { Link } from '@tanstack/react-router'
+import { Dices, Layers } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import { useCampaignTheme } from '@/shared/theme/useCampaignTheme'
 
+import { openList } from '../campaigns/openPlayPanel'
+import { PlayPanel } from '../campaigns/PlayPanel'
+import {
+  CharactersPlayPanel,
+  FactsPlayPanel,
+  NpcsPlayPanel,
+  OraclesPlayPanel,
+  PlacesPlayPanel,
+  ThreadsPlayPanel,
+  TrackersPlayPanel,
+} from '../campaigns/PlayPanels'
 import { CampaignError, useCampaign, type Campaign } from '../campaigns/useCampaigns'
+import { OpenListProvider } from '../lists/ListLinks'
 import { useCampaignRelease, type CampaignRelease } from '../campaigns/useCampaignRelease'
 import { useFlowRunCommand } from '../flow/useFlowRun'
 import { Deck } from './Deck'
 import { DiceTray } from './DiceTray'
-import { FlowMap } from './FlowMap'
 import { Mat } from './Mat'
 import { matOf } from './mat'
 import { Notebook } from './Notebook'
-import { OracleBook } from './OracleBook'
+import { ReferenceBand } from './ReferenceBand'
 import { ScenePanel } from './ScenePanel'
+import { StatusBar } from './StatusBar'
+import { TableHeader } from './TableHeader'
 import { TableLayout } from './TableLayout'
 
 /**
@@ -84,9 +98,20 @@ function Table({ campaign, release }: { campaign: Campaign; release: CampaignRel
   const opener = useRef<HTMLElement | null>(null)
 
   return (
-    <>
-      <h1 className="font-heading text-page-title break-words">{campaign.name}</h1>
+    <OpenListProvider value={openList}>
+      <TableHeader campaign={campaign} />
       <TableLayout
+        reference={<ReferenceBand campaign={campaign} content={release.content} />}
+        status={
+          <StatusBar
+            campaign={campaign}
+            command={command}
+            onContinue={(button) => {
+              opener.current = button
+              setSceneOpen(true)
+            }}
+          />
+        }
         mat={
           <Mat
             mat={matOf(campaign)}
@@ -96,13 +121,28 @@ function Table({ campaign, release }: { campaign: Campaign; release: CampaignRel
             }}
           />
         }
-        slots={{
-          deck: <Deck campaign={campaign} command={command} backImage={release.images.cardBack} />,
-          dice: <DiceTray campaign={campaign} />,
-          notebook: <Notebook campaign={campaign} />,
-          oracle: <OracleBook campaign={campaign} />,
-          map: <FlowMap campaign={campaign} content={release.content} />,
-        }}
+        notebook={<Notebook campaign={campaign} />}
+        left={
+          <>
+            <PlayPanel id="deck" title="Deck" icon={<Layers />}>
+              <Deck campaign={campaign} command={command} backImage={release.images.cardBack} />
+            </PlayPanel>
+            <CharactersPlayPanel campaign={campaign} />
+            <TrackersPlayPanel campaign={campaign} />
+          </>
+        }
+        right={
+          <>
+            <PlayPanel id="dice" frame title="Dice" icon={<Dices />}>
+              <DiceTray campaign={campaign} />
+            </PlayPanel>
+            <OraclesPlayPanel campaign={campaign} />
+            <ThreadsPlayPanel campaign={campaign} />
+            <NpcsPlayPanel campaign={campaign} />
+            <PlacesPlayPanel campaign={campaign} />
+            <FactsPlayPanel campaign={campaign} />
+          </>
+        }
       />
       <ScenePanel
         campaign={campaign}
@@ -111,6 +151,6 @@ function Table({ campaign, release }: { campaign: Campaign; release: CampaignRel
         onOpenChange={setSceneOpen}
         opener={opener}
       />
-    </>
+    </OpenListProvider>
   )
 }

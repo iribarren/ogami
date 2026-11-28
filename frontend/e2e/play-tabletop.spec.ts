@@ -8,7 +8,7 @@ import { player, signIn } from './sign-in.ts'
 test('a solo player plays from the table and finds the same campaign on the Play page', async ({
   page,
 }) => {
-  // Wide enough for the table's desktop layout: the dice tray lies open at the edge.
+  // Wide enough for the table's desktop layout: the dice panel lies open in the right column.
   await page.setViewportSize({ width: 1440, height: 900 })
   await signIn(page, player, '/play')
 
@@ -39,8 +39,8 @@ test('a solo player plays from the table and finds the same campaign on the Play
   await page.keyboard.press('Escape')
   await expect(panel).toBeHidden()
 
-  // The dice tray throws and records a roll.
-  const tray = page.getByRole('region', { name: 'Dice tray' })
+  // The dice panel throws and records a roll.
+  const tray = page.getByRole('region', { name: 'Dice' })
   await tray.getByRole('button', { name: 'Roll 2d6' }).click()
 
   // The notebook opens full screen: this scene's answer is there, and a note is written in it.

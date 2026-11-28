@@ -15,6 +15,7 @@ import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { NativeSelect } from '@/shared/ui/native-select'
 
+import type { DialogControl } from './ReleaseUpgradeDialog'
 import { useTransferCampaign } from './useCampaignTransfer'
 import { MAX_NAME_LENGTH, PLAY_FREELY, useGameSystems, type Campaign } from './useCampaigns'
 
@@ -23,25 +24,43 @@ import { MAX_NAME_LENGTH, PLAY_FREELY, useGameSystems, type Campaign } from './u
  * older release is told to upgrade first; while the GameSystems load or fail to load the form
  * is offered anyway, as the server refuses an outdated source itself.
  */
-export function CampaignTransferAction({ campaign }: { campaign: Campaign }) {
+export function CampaignTransferAction({
+  campaign,
+  control,
+}: {
+  campaign: Campaign
+  control?: DialogControl
+}) {
   const gameSystems = useGameSystems()
   const { gameSystemKey, version } = campaign.pinnedRelease
   const latest = gameSystems.data?.find((system) => system.gameSystemKey === gameSystemKey)
   const outdated = latest !== undefined && latest.version > version
 
-  return <CampaignTransferDialog campaign={campaign} outdated={outdated} />
+  return <CampaignTransferDialog campaign={campaign} outdated={outdated} control={control} />
 }
 
-function CampaignTransferDialog({ campaign, outdated }: { campaign: Campaign; outdated: boolean }) {
-  const [open, setOpen] = useState(false)
+function CampaignTransferDialog({
+  campaign,
+  outdated,
+  control,
+}: {
+  campaign: Campaign
+  outdated: boolean
+  control?: DialogControl
+}) {
+  const [ownOpen, setOwnOpen] = useState(false)
+  const open = control?.open ?? ownOpen
+  const setOpen = control?.onOpenChange ?? setOwnOpen
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm">
-          Continue in a new campaign
-        </Button>
-      </DialogTrigger>
+      {control === undefined && (
+        <DialogTrigger asChild>
+          <Button type="button" variant="outline" size="sm">
+            Continue in a new campaign
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Continue {campaign.name} in a new campaign</DialogTitle>

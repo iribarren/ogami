@@ -81,79 +81,25 @@ describe('the notebook', () => {
   })
 })
 
-describe('the oracle book', () => {
-  it('opens the oracle panel in a sheet and records a roll as the Play page does', async () => {
+describe('the oracles', () => {
+  it('lie open in their panel and record a roll as the Play page does', async () => {
     const user = userEvent.setup()
     const { sent } = renderTableOf(onRoad(), {
       'journal/oracle-tables/weather': () => Response.json(stormyWeather),
     })
 
-    const opener = await screen.findByRole('button', { name: 'Open the oracle book' })
-    await user.click(opener)
-    const dialog = within(await screen.findByRole('dialog', { name: 'Oracle book' }))
-    await user.click(dialog.getByRole('button', { name: 'Roll on Weather' }))
+    const panel = within(await screen.findByRole('region', { name: 'Oracles' }))
+    await user.click(panel.getByRole('button', { name: 'Roll on Weather' }))
 
     await waitFor(() => {
       expect(sent).toHaveProperty(['journal/oracle-tables/weather'])
     })
-    await user.keyboard('{Escape}')
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    })
-    expect(opener).toHaveFocus()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('says so when the release has no oracles', async () => {
-    const user = userEvent.setup()
+  it('say so when the release has no oracles', async () => {
     renderTableOf({ ...onRoad(), oracleTables: [], likelihoodOracles: [] })
 
-    await user.click(await screen.findByRole('button', { name: 'Open the oracle book' }))
-
     expect(await screen.findByText(/has no oracles/)).toBeInTheDocument()
-  })
-})
-
-describe('the flow map', () => {
-  const map = async () => within(await screen.findByRole('region', { name: 'Flow map' }))
-
-  it('draws the flow with the current phase marked', async () => {
-    renderTableOf(onRoad())
-
-    const road = (await map()).getByRole('img', { name: /Flow diagram: Tour/ })
-    expect(road).toBeInTheDocument()
-    // Selected is drawn thick in the primary colour: only the current phase's box is.
-    const marked = road.querySelectorAll('rect[stroke-width="3"]')
-    expect(marked).toHaveLength(1)
-    expect(marked[0]?.getAttribute('style')).toContain('var(--primary)')
-    expect(marked[0]?.parentElement?.textContent).toContain('Road')
-  })
-
-  it('opens the diagram in a sheet from the dock button', async () => {
-    const user = userEvent.setup()
-    renderTableOf(onRoad())
-
-    const opener = (await map()).getByRole('button', { name: 'Flow map' })
-    await user.click(opener)
-    const dialog = within(await screen.findByRole('dialog', { name: 'Flow map' }))
-    expect(dialog.getByRole('img', { name: /Flow diagram: Tour/ })).toBeInTheDocument()
-
-    await user.keyboard('{Escape}')
-    await waitFor(() => {
-      expect(opener).toHaveFocus()
-    })
-  })
-
-  it('says why a flow the release does not have cannot be drawn', async () => {
-    renderTableOf({ ...onRoad(), flowKey: 'unknown' })
-
-    expect(await (await map()).findByRole('alert')).toHaveTextContent(
-      /cannot be drawn: .*no flow "unknown"/,
-    )
-  })
-
-  it('says so for a campaign without a flow', async () => {
-    renderTableOf({ ...onRoad(), flowKey: null, flowRun: null })
-
-    expect(await (await map()).findByText(/without a flow/)).toBeInTheDocument()
   })
 })

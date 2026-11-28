@@ -22,7 +22,7 @@ const rolled = recordedEntry({
   ],
 })
 
-const tray = async () => within(await screen.findByRole('region', { name: 'Dice tray' }))
+const tray = async () => within(await screen.findByRole('region', { name: 'Dice' }))
 
 describe('the dice tray', () => {
   it('records a roll with the expression of a preset', async () => {
@@ -69,16 +69,5 @@ describe('the dice tray', () => {
     const dice = await tray()
     expect(dice.getByRole('button', { name: 'Roll 2d6' })).toBeDisabled()
     expect(dice.getByText(/Start a scene to throw dice/)).toBeInTheDocument()
-  })
-
-  it('opens the tray in a sheet from the dock', async () => {
-    const user = userEvent.setup()
-    renderTableOf(lostMineCampaign, {}, [keepThreeRoll])
-
-    await user.click(await screen.findByRole('button', { name: 'Dice' }))
-
-    const sheet = within(await screen.findByRole('dialog', { name: 'Dice tray' }))
-    expect(sheet.getByRole('button', { name: 'Roll d20' })).toBeEnabled()
-    expect(await sheet.findByText('Total 17')).toBeInTheDocument()
   })
 })

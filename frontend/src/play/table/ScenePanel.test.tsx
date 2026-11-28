@@ -5,7 +5,7 @@ import { atStep, guided, inOpenPlay, promptStep } from '../flow/fixtures'
 import { renderTableOf } from './testTable'
 
 describe('the scene panel', () => {
-  it('opens from the current scene card with the guided step and controls, and Escape closes it', async () => {
+  it('opens from the current scene card with the guided step, and Escape closes it', async () => {
     const user = userEvent.setup()
     renderTableOf(guided(atStep(promptStep)))
 
@@ -14,7 +14,8 @@ describe('the scene panel', () => {
     const dialog = within(await screen.findByRole('dialog', { name: 'Scene: Into the dark' }))
     expect(dialog.getByRole('region', { name: 'Focus mode' })).toBeInTheDocument()
     expect(dialog.getByText('Who walks in?')).toBeInTheDocument()
-    expect(dialog.getByRole('region', { name: 'Guided controls' })).toBeInTheDocument()
+    // The guided controls live in the status bar, not in the scene.
+    expect(dialog.queryByRole('region', { name: 'Guided controls' })).not.toBeInTheDocument()
 
     await user.keyboard('{Escape}')
     await waitFor(() => {
@@ -26,14 +27,16 @@ describe('the scene panel', () => {
   it('stays open while a command refreshes the campaign', async () => {
     const user = userEvent.setup()
     renderTableOf(guided(atStep(promptStep)), {
-      'flow-run/pause': () => Response.json(guided({ ...inOpenPlay, status: 'paused' })),
+      'flow-run/skip': () => Response.json(guided(inOpenPlay)),
     })
 
     await user.click(await screen.findByRole('button', { name: 'Open scene Into the dark' }))
     const dialog = within(await screen.findByRole('dialog'))
-    await user.click(await dialog.findByRole('button', { name: 'Pause guidance' }))
+    await user.click(await dialog.findByRole('button', { name: 'Skip' }))
 
-    expect(await dialog.findByText(/Guidance is paused/)).toBeInTheDocument()
+    await waitFor(() => {
+      expect(dialog.queryByText('Who walks in?')).not.toBeInTheDocument()
+    })
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 

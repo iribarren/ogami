@@ -27,11 +27,14 @@ describe('the status bar', () => {
     expect(status.queryByRole('button', { name: /^Start session/ })).not.toBeInTheDocument()
   })
 
-  it('is sticky at the top of the centre column', async () => {
+  it('spans the table under the reference, sticky at the top', async () => {
     renderTableOf(guided(atStep(promptStep)))
 
-    expect((await screen.findByRole('region', { name: 'Status bar' })).className).toContain(
-      'sticky top-0',
+    const status = await screen.findByRole('region', { name: 'Status bar' })
+    expect(status.className).toContain('sticky top-0')
+    // A sibling of the reference band, not inside the centre column: it is as wide as the band.
+    expect(status.parentElement).toBe(
+      (await screen.findByRole('region', { name: 'Reference' })).parentElement,
     )
   })
 

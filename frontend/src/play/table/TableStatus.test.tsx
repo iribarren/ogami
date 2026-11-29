@@ -23,7 +23,8 @@ describe('the status bar', () => {
     expect(status.getByText(/Session 2 · .*Into the dark/)).toHaveTextContent('Step: Who walks in?')
     expect(status.getByRole('button', { name: 'Continue the scene' })).toBeInTheDocument()
     expect(status.getByRole('button', { name: 'Pause guidance' })).toBeInTheDocument()
-    expect(status.getByRole('region', { name: 'Guided controls' })).toBeInTheDocument()
+    // Pause is the only guided control at a prompt step, and it sits beside "More": no row of its own.
+    expect(status.queryByRole('region', { name: 'Guided controls' })).not.toBeInTheDocument()
     expect(status.queryByRole('button', { name: /^Start session/ })).not.toBeInTheDocument()
   })
 
@@ -36,6 +37,16 @@ describe('the status bar', () => {
     expect(status.parentElement).toBe(
       (await screen.findByRole('region', { name: 'Reference' })).parentElement,
     )
+  })
+
+  it('keeps "Pause guidance" on the row of "More"', async () => {
+    renderTableOf(guided(atStep(promptStep)))
+
+    const status = await bar()
+    expect(status.getByRole('button', { name: 'Pause guidance' }).parentElement).toBe(
+      status.getByRole('button', { name: 'More' }).parentElement,
+    )
+    expect(status.getAllByRole('button', { name: 'Pause guidance' })).toHaveLength(1)
   })
 
   it('pauses the guidance from the bar', async () => {

@@ -5,7 +5,7 @@ import { Button } from '@/shared/ui/button'
 import { playPosition } from '../campaigns/playPosition'
 import { SessionControls } from '../campaigns/SessionControls'
 import { useStartSession, type Campaign } from '../campaigns/useCampaigns'
-import { GuidedControls } from '../flow/GuidedParts'
+import { GuidedControls, PauseGuidance } from '../flow/GuidedParts'
 import type { useFlowRunCommand } from '../flow/useFlowRun'
 import { useIsPhone } from './useIsPhone'
 
@@ -55,7 +55,8 @@ function StartSession({ campaign }: { campaign: Campaign }) {
 
 /**
  * The status bar (D5): where play stands and every control, as wide as the table and sticky at
- * its top; where play stands and the main actions share one row when there is room. The main action is Start session before a session and Continue the scene in one; the
+ * its top; where play stands and the main actions share one row when there is room, with
+ * "Pause guidance" beside "More". The main action is Start session before a session and Continue the scene in one; the
  * session controls (rename, Scene Type, new scene…) sit under "More". On a phone (D10) the bar is
  * compact: the main action and "More", which also holds the guided controls.
  */
@@ -102,10 +103,18 @@ export function StatusBar({
           >
             More
           </Button>
+          {campaign.flowRun !== null && !phone && (
+            <PauseGuidance flowRun={campaign.flowRun} command={command} />
+          )}
         </div>
       </div>
       {campaign.flowRun !== null && (!phone || more) && (
-        <GuidedControls campaign={campaign} flowRun={campaign.flowRun} command={command} />
+        <GuidedControls
+          campaign={campaign}
+          flowRun={campaign.flowRun}
+          command={command}
+          pause={phone}
+        />
       )}
       {more && (
         <div className="max-h-[60dvh] overflow-y-auto">

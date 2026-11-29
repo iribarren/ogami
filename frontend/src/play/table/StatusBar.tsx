@@ -5,7 +5,7 @@ import { Button } from '@/shared/ui/button'
 import { playPosition } from '../campaigns/playPosition'
 import { SessionControls } from '../campaigns/SessionControls'
 import { useStartSession, type Campaign } from '../campaigns/useCampaigns'
-import { GuidedControls } from '../flow/GuidedParts'
+import { GuidedControls, PauseGuidance } from '../flow/GuidedParts'
 import type { useFlowRunCommand } from '../flow/useFlowRun'
 import { useIsPhone } from './useIsPhone'
 
@@ -54,8 +54,9 @@ function StartSession({ campaign }: { campaign: Campaign }) {
 }
 
 /**
- * The status bar (D5): where play stands and every control, sticky at the top of the centre
- * column. The main action is Start session before a session and Continue the scene in one; the
+ * The status bar (D5): where play stands and every control, as wide as the table and sticky at
+ * its top; where play stands and the main actions share one row when there is room, with
+ * "Pause guidance" beside "More". The main action is Start session before a session and Continue the scene in one; the
  * session controls (rename, Scene Type, new scene…) sit under "More". On a phone (D10) the bar is
  * compact: the main action and "More", which also holds the guided controls.
  */
@@ -78,32 +79,42 @@ export function StatusBar({
       aria-label="Status bar"
       className="sticky top-0 z-20 space-y-3 rounded-xl bg-card p-3 shadow-card ring-1 ring-foreground/10"
     >
-      <p className="font-medium break-words max-lg:truncate">{standing(campaign)}</p>
-      <div className="flex flex-wrap items-start gap-2">
-        {!hasSession && <StartSession campaign={campaign} />}
-        {campaign.currentSceneNumber !== null && (
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="min-w-0 font-medium break-words max-lg:truncate">{standing(campaign)}</p>
+        <div className="flex flex-wrap items-start gap-2">
+          {!hasSession && <StartSession campaign={campaign} />}
+          {campaign.currentSceneNumber !== null && (
+            <Button
+              type="button"
+              onClick={(event) => {
+                onContinue(event.currentTarget)
+              }}
+            >
+              Continue the scene
+            </Button>
+          )}
           <Button
             type="button"
-            onClick={(event) => {
-              onContinue(event.currentTarget)
+            variant="outline"
+            aria-expanded={more}
+            onClick={() => {
+              setMore(!more)
             }}
           >
-            Continue the scene
+            More
           </Button>
-        )}
-        <Button
-          type="button"
-          variant="outline"
-          aria-expanded={more}
-          onClick={() => {
-            setMore(!more)
-          }}
-        >
-          More
-        </Button>
+          {campaign.flowRun !== null && !phone && (
+            <PauseGuidance flowRun={campaign.flowRun} command={command} />
+          )}
+        </div>
       </div>
       {campaign.flowRun !== null && (!phone || more) && (
-        <GuidedControls campaign={campaign} flowRun={campaign.flowRun} command={command} />
+        <GuidedControls
+          campaign={campaign}
+          flowRun={campaign.flowRun}
+          command={command}
+          pause={phone}
+        />
       )}
       {more && (
         <div className="max-h-[60dvh] overflow-y-auto">

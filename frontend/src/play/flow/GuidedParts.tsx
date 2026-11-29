@@ -162,13 +162,66 @@ function endPhaseLabel(phase: string): string {
 }
 
 /**
- * The controls to end the scene, move on, end the session, and to pause or resume guidance,
- * with a hint when nothing else waits in the scene. They sit below the note composer, where
- * the player has just written what happened. Nothing once the Flow is complete.
+ * Pauses or resumes the guidance, by the FlowRun's status. Nothing once the Flow is complete. The
+ * table's status bar shows it on the row of its main actions; `GuidedControls` shows it otherwise.
  */
-export function GuidedControls({ campaign, flowRun, command }: PartProps) {
+export function PauseGuidance({ flowRun, command }: Pick<PartProps, 'flowRun' | 'command'>) {
+  if (flowRun.status === 'active') {
+    return (
+      <Button
+        type="button"
+        variant="ghost"
+        disabled={command.isPending}
+        onClick={() => {
+          command.mutate({ type: 'pause' })
+        }}
+      >
+        Pause guidance
+      </Button>
+    )
+  }
+  if (flowRun.status === 'paused') {
+    return (
+      <Button
+        type="button"
+        disabled={command.isPending}
+        onClick={() => {
+          command.mutate({ type: 'resume' })
+        }}
+      >
+        Resume guidance
+      </Button>
+    )
+  }
+  return null
+}
+
+/**
+ * The controls to end the scene, move on, end the session, and to pause or resume guidance
+ * (unless `pause` is false, where the caller shows `PauseGuidance` itself), with a hint when
+ * nothing else waits in the scene. They sit below the note composer, where the player has just
+ * written what happened. Nothing once the Flow is complete, nor when no control is left to show.
+ */
+export function GuidedControls({
+  campaign,
+  flowRun,
+  command,
+  pause = true,
+}: PartProps & { pause?: boolean }) {
   const active = flowRun.status === 'active'
   if (flowRun.status === 'completed') {
+    return null
+  }
+  const endScene = canEndScene(campaign, flowRun)
+  const endSession = active && flowRun.canEndSession
+  const error = command.error !== null && !answersTheCard(command.variables)
+  if (
+    !pause &&
+    !endScene &&
+    !(active && flowRun.canMoveOn && flowRun.progress !== null) &&
+    !endSession &&
+    !error
+  ) {
     return null
   }
   const send = (next: FlowRunCommand) => {
@@ -176,14 +229,14 @@ export function GuidedControls({ campaign, flowRun, command }: PartProps) {
   }
   return (
     <section aria-label="Guided controls" className="space-y-2">
-      {canEndScene(campaign, flowRun) && (
+      {endScene && (
         <p className="text-sm text-muted-foreground">
           Nothing else waits in this scene. Write what happened in a note, then end the scene when
           you are ready.
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        {canEndScene(campaign, flowRun) && (
+        {endScene && (
           <Button
             type="button"
             variant="outline"
@@ -207,7 +260,7 @@ export function GuidedControls({ campaign, flowRun, command }: PartProps) {
             }}
           />
         )}
-        {active && flowRun.canEndSession && (
+        {endSession && (
           <Button
             type="button"
             variant="outline"
@@ -219,29 +272,7 @@ export function GuidedControls({ campaign, flowRun, command }: PartProps) {
             End session
           </Button>
         )}
-        {active && (
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={command.isPending}
-            onClick={() => {
-              send({ type: 'pause' })
-            }}
-          >
-            Pause guidance
-          </Button>
-        )}
-        {flowRun.status === 'paused' && (
-          <Button
-            type="button"
-            disabled={command.isPending}
-            onClick={() => {
-              send({ type: 'resume' })
-            }}
-          >
-            Resume guidance
-          </Button>
-        )}
+        {pause && <PauseGuidance flowRun={flowRun} command={command} />}
       </div>
       {command.error && !answersTheCard(command.variables) && (
         <p role="alert" className="text-sm text-destructive">

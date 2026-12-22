@@ -28,4 +28,4 @@
 .codegraph/
 
 # gentle-ai
-.atl/*.cache.json
+.atl/

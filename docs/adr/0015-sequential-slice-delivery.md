@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-10-07
 - **Amends:** [ADR 0011](0011-gentle-ai-workflow.md) (branches, pull requests, delivery strategy)
+- **Amended:** 2026-12-22 (push and pull request without asking; reviews while review mode is off), see [Amendment](#amendment-2026-12-22)
 
 ## Context
 
@@ -32,3 +33,17 @@ Unchanged from ADR 0011: ODD, issue per feature, merge commits only, work-unit c
 - One open PR per feature removes merge-order and retargeting mistakes.
 - A feature reaches `main` in several merges; `main` must stay releasable after each one.
 - Slices are planned up front; a slice that grows past ~1,500 lines is split before review, not after.
+
+## Amendment (2026-12-22)
+
+Two lines of the decision above no longer hold: "RDD on" and "push/PR/merge stay human decisions". The rest is unchanged.
+
+| Practice | Rule |
+|---|---|
+| Push and pull request | After a slice's checks pass, and its review when one was due, the agent pushes the branch and opens the pull request **without asking**. The user asked for this on 2026-10-09, after confirming every push by hand for a whole feature. A size exception, a failing check or a product question still goes to the user first |
+| Merge | Unchanged: the user merges |
+| Review mode | Receipt-driven review (RDD) is off since 2026-12-09, by the user's global switch, and a repository cannot turn it on while the global switch is off. The review stop hook therefore asks for nothing |
+| Reviews while it is off | Each slice is assessed (`gentle-ai review assess`). A code review of the slice's range is due when the assessment says high, or when the slice touches Identity and roles, a database migration, the release schema or the Studio → Play contract, a preset's licence or credits, or anything about money or personal data. Other slices get no review: tests, QA and CI are their gate |
+| Review sequencing | Writer finishes and commits → assessment, and the review when one is due → push and pull request → user merges → next slice. No writer runs during a review |
+
+Why reviews are fewer: Ogami is a free app with donations, and the user keeps full reviews for the projects that carry ads or are sold. If the user turns review mode on again, the "Review sequencing" row of the decision applies as written.
